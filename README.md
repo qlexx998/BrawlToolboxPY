@@ -10,3 +10,4 @@
 ! TODO:
    - add brawler.currentWinStreak to filter
    - add current thropies to filter
+   - add highest winstreak to profile stats
