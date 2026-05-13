@@ -7,11 +7,13 @@ BraslStatsPY is a free simple tool that lets you acsess information and stats on
    - an IQ above 67
 # Changelog:
 
-**V 11.1.1**
+# **V 11.1.1**
    - Added Ranked colorama
-   - filters on brawlers
+   - filters on brawler
    - Improved Clubs
 
+# V 11.1.2
+   - ?
 
 
 ! TODO:
