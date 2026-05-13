@@ -3,7 +3,7 @@ BraslStatsPY is a free simple tool that lets you acsess information and stats on
 
 # Requriments:
    - IDE 
-   - Having your own key that works for your IP adress (get it on developer.brawlstars)
+   - Having your own key that works for your IP adress (get it on developer.brawlstars.com)
    - an IQ above 67
 # Changelog:
 
