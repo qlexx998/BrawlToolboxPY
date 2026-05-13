@@ -13,7 +13,8 @@ BraslStatsPY is a free simple tool that lets you acsess information and stats on
    - Improved Clubs
 
 # V 11.1.2
-   - ?
+   - Added brawler.currentWinStreak to filters
+   - Added brawler.currentThrophies to filters
 
 
 ! TODO:
