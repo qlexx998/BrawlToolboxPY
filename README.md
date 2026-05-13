@@ -3,7 +3,7 @@ BraslStatsPY is a free simple tool that lets you acsess information and stats on
 
 # Requriments:
    - IDE 
-   - Having your own key that works for your IP adress (get it on developer.brawlstars.com)
+   - Having your own key that works for your IP adress (get it on https://developer.brawlstars.com)
    - an IQ above 67
 # Changelog:
 
@@ -15,9 +15,7 @@ BraslStatsPY is a free simple tool that lets you acsess information and stats on
 # V 11.1.2
    - Added brawler.currentWinStreak to filters
    - Added brawler.currentThrophies to filters
+   - [WIP] Added debug Battle Log
 
-
-! TODO:
-   - add brawler.currentWinStreak to filter
-   - add current thropies to filter
+# Todo:
    - add highest winstreak to profile stats
