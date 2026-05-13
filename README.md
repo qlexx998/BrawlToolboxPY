@@ -1,4 +1,11 @@
 # BrawlStatsPY
+BraslStatsPY lets you acsess information and stats on any Brawl Stars profile, using the official API.
+
+# Requriments:
+   - IDE 
+   - Having your own key that works for your IP adress (get it on developer.brawlstars)
+   - 
+# Changelog:
 
 **V 11.1.1**
    - Added Ranked colorama
