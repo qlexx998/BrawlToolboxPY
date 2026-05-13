@@ -5,6 +5,11 @@ BraslStatsPY is a free simple tool that lets you acsess information and stats on
    - IDE 
    - Having your own key that works for your IP adress (get it on https://developer.brawlstars.com)
    - an IQ above 67
+#  > How to run:
+   - Get the latest version from releases
+   - Open the Pyhton file in an IDE
+   - Insert your API key in  "client = brawlstats.Client("")"
+   - Run the program!
 # > Changelog:
 
 # ** V 11.1.1**
