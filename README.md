@@ -1,8 +1,4 @@
-  ___                 _ ___ _        _      _____   __
- | _ )_ _ __ ___ __ _| / __| |_ __ _| |_ __| _ \ \ / /
- | _ \ '_/ _` \ V  V / \__ \  _/ _` |  _(_-<  _/\ V / 
- |___/_| \__,_|\_/\_/|_|___/\__\__,_|\__/__/_|   |_|  
-                                                      
+<img width="372" height="86" alt="ascii-art-text" src="https://github.com/user-attachments/assets/27ae2cc9-a09c-412a-ac78-a81798f9b586" />
 
 
 # > BrawlStatsPY
