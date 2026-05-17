@@ -12,7 +12,7 @@ BrawlStatsPY — это простой и бесплатный инструме�
 # > Как запустить:
 - Скачайте последнюю версию из Releases
 - Откройте Python-файл в IDE
-- Вставьте ваш API-ключ в строку `client = brawlstats.Client("")`
+- Вставьте ваш API-ключ в строку `client = brawlstats.Client("АПИ-КЛЮЧ")`
 - Запустите программу!
 
 # > Changelog:
