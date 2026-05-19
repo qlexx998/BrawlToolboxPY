@@ -1,4 +1,4 @@
-<img width="372" height="86" alt="ascii-art-text" src="https://github.com/user-attachments/assets/27ae2cc9-a09c-412a-ac78-a81798f9b586" />
+https://github.com/qlexx998/BrawlStatsPY/blob/main/ascii-art-text.png?raw=true
 
 
 # > BrawlStatsPY
