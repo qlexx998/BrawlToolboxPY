@@ -18,8 +18,8 @@ BrawlStatsPY - это простой и бесплатный инструмен�
 - Запустите программу!
 
 # > Связь с автором:
-   - Telegram: @take_me_back_to_august
-   - X (Twitter): @qlexx998
+   - Telegram: t.me/take_me_back_to_august
+   - X (Twitter): x.com/qlexx998
    - Discord (username): alex998bs
    - Предложить идею \ Пожаловаться на баг: https://forms.gle/v9smGwxSo7em5CKM8
 
