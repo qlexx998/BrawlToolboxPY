@@ -21,6 +21,7 @@ BrawlStatsPY - это простой и бесплатный инструмен�
    - Telegram: @take_me_back_to_august
    - X (Twitter): @qlexx998
    - Discord (username): alex998bs
+   - Предложить идею \ Пожаловаться на баг: https://forms.gle/v9smGwxSo7em5CKM8
 
 # > Changelog:
 ## **V 12.0.0**
