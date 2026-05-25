@@ -32,4 +32,5 @@ BrawlStatsPY - это простой и бесплатный инструмен�
 - Беттер гирс какулатион
 - баттл лог
 - events
-
+- fix playerstat progression bug
+  
