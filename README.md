@@ -15,16 +15,17 @@ BrawlStatsPY - это простой и бесплатный инструмен�
 
 # > Требования:
 - IDE
-- Pyhton 3.12
+- Pyhton 3.13
 - Собственный API-ключ, привязанный к вашему IP-адресу (получить можно на сайте https://developer.brawlstars.com в секции "My Account")
 - IQ выше 67
 
 # > Как запустить:
 - Скачайте последнюю версию из Releases
-- Откройте Папку "BrawlStatspy"  в IDE
+- Откройте Папку "BrawlStatsPY_v(номер версии)" в IDE
 - Установите `requriments.txt`
 - Вставьте ваш API-ключ в файл `API_TOKEN.py`
 - Запустите `menu.py`!
+- Пожалуйста, перед использованием прочитайте 5-тый пункт меню! ;)
 
 # > Связь с автором:
    - Telegram [DM]: [t.me/take_me_back_to_august](https://t.me/take_me_back_to_august)
@@ -35,7 +36,6 @@ BrawlStatsPY - это простой и бесплатный инструмен�
 
 # > Todo:
 - Беттер гирс какулатион
-- баттл лог
-- events
+- last time battle
+- buffies
 - fix playerstat progression bug
-  
