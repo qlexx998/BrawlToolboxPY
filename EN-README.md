@@ -2,6 +2,7 @@
 <img width="372" height="86" alt="ascii-art-text (2)" src="https://github.com/user-attachments/assets/ac1725d6-f59b-4a97-8673-4107e1144250" />
 [Changelog.md](Changelog.md) | [t.me/BrawlStatsPY](https://t.me/BrawlStatsPY)
 </div>
+
 # > BrawlStatsPY
 BrawlStatsPY is a simple and free tool that lets you retrieve information and statistics from any Brawl Stars profile using the official API.
  
