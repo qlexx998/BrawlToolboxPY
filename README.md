@@ -37,5 +37,3 @@ BrawlStatsPY - это простой и бесплатный инструмен�
 # > Todo:
 - Беттер гирс какулатион
 - last time battle
-- buffies
-- fix playerstat progression bug
