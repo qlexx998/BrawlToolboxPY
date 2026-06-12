@@ -237,4 +237,4 @@ if profile.club:
         print(f"{member.name} - {member.tag} - {role} - {member.trophies} кубков - Цвет ника: {member.name_color} ")
 
 print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + '\n\n===============================')
-print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + 'Made By @Qlexx998bs | v10\n')
+print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + 'Made By @Qlexx998bs | v1\n')
