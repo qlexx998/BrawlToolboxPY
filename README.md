@@ -25,7 +25,6 @@ BrawlStatsPY - это простой и бесплатный инструмен�
 - Установите `requriments.txt`
 - Вставьте ваш API-ключ в файл `API_TOKEN.py`
 - Запустите `menu.py`!
-- Пожалуйста, перед использованием прочитайте 5-тый пункт меню! ;)
 
 # > Связь с автором:
    - Telegram [DM]: [t.me/take_me_back_to_august](https://t.me/take_me_back_to_august)
