@@ -1,7 +1,7 @@
 <div align="center">
 <img width="372" height="86" alt="ascii-art-text (2)" src="https://github.com/user-attachments/assets/ac1725d6-f59b-4a97-8673-4107e1144250" />
 
-[Changelog.md](Changelog.md) | [t.me/BrawlStatsPY](https://t.me/BrawlStatsPY)
+[Changelog.md](Changelog.md) | [t.me/BrawlToolbox](https://t.me/BrawlToolbox)
 </div>
 
 
