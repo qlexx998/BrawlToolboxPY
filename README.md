@@ -5,8 +5,8 @@
 </div>
 
 
-# > BrawlStatsPY
-BrawlStatsPY - это простой и бесплатный инструмент, который позволяет получать информацию и статистику любого профиля Brawl Stars, используя официальный API.
+# > BrawlToolbox
+BrawlToolbox - это простой и бесплатный инструмент, который позволяет получать информацию и статистику любого профиля Brawl Stars, используя официальный API и BSinfoX API.
 Данная программа в себя включает:
 - Просмотр любого профиля в Brawl Stars (общую статистику, данные боя и прогресс прокачки)
 - Просмотр любого клуба в Brawl Stars (общую статистику, данные участников)
@@ -21,14 +21,14 @@ BrawlStatsPY - это простой и бесплатный инструмен�
 
 # > Как запустить:
 - Скачайте последнюю версию из Releases
-- Откройте Папку "BrawlStatsPY_v(номер версии)" в IDE
+- Откройте Папку "BrawlToolbox_v(номер версии)" в IDE
 - Установите `requriments.txt`
 - Вставьте ваш API-ключ в файл `API_TOKEN.py`
 - Запустите `menu.py`!
 
 # > Связь с автором:
    - Telegram [DM]: [t.me/take_me_back_to_august](https://t.me/take_me_back_to_august)
-   - Telegram Channel: [t.me/BrawlStatsPY](https://t.me/BrawlStatsPY)
+   - Telegram Channel: [t.me/BrawltoolboxPY](https://t.me/BrawlToolboxPY)
    - X (Twitter): [x.com/qlexx998](https://x.com/qlexx998)
    - Discord (username): alex998bs
    - Предложить идею \ Пожаловаться на баг: https://forms.gle/v9smGwxSo7em5CKM8
