@@ -1,5 +1,9 @@
 <div align="center">
-<img width="372" height="86" alt="ascii-art-text (2)" src="https://github.com/user-attachments/assets/ac1725d6-f59b-4a97-8673-4107e1144250" />
+ ____                     _ _____           _ _               
+| __ ) _ __ __ ___      _| |_   _|__   ___ | | |__   _____  __
+|  _ \| '__/ _` \ \ /\ / / | | |/ _ \ / _ \| | '_ \ / _ \ \/ /
+| |_) | | | (_| |\ V  V /| | | | (_) | (_) | | |_) | (_) >  < 
+|____/|_|  \__,_| \_/\_/ |_| |_|\___/ \___/|_|_.__/ \___/_/\_\
 
 [Changelog.md](Changelog.md) | [t.me/BrawlToolbox](https://t.me/BrawlToolbox)
 </div>
