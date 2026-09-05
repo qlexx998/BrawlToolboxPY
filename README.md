@@ -1,5 +1,5 @@
 <div align="center">
-<img src="blob:https://x.com/62b199e0-c1e8-4c7d-b276-89b5ca599255" alt="BrawlToolbox" width="100" height="100">
+<img src="https://x.com/62b199e0-c1e8-4c7d-b276-89b5ca599255" alt="BrawlToolbox" width="100" height="100">
 
 
 [Changelog.md](Changelog.md) | [t.me/BrawlToolbox](https://t.me/BrawlToolbox)
