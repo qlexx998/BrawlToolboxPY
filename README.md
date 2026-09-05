@@ -1,5 +1,5 @@
 <div align="center">
-<img src="https://github.com/qlexx998/BrawlToolboxPY/blob/main/BrawlToolboxASCII.png?raw=true" alt="BrawlToolbox" width="100" height="100">
+<img src="https://github.com/qlexx998/BrawlToolboxPY/blob/main/BrawlToolboxASCII.png?raw=true" alt="BrawlToolbox" width="700" height="500">
 
 
 [Changelog.md](Changelog.md) | [t.me/BrawlToolbox](https://t.me/BrawlToolbox)
