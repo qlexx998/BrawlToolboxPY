@@ -1,5 +1,5 @@
 <div align="center">
-![image](https://x.com/62b199e0-c1e8-4c7d-b276-89b5ca599255)
+![BrawlToolbox](https://x.com/62b199e0-c1e8-4c7d-b276-89b5ca599255)
 
 [Changelog.md](Changelog.md) | [t.me/BrawlToolbox](https://t.me/BrawlToolbox)
 </div>
