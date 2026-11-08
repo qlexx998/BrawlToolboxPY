@@ -17,7 +17,7 @@ BrawlToolbox - это простой и бесплатный инструмен�
 # > Требования:
 - IDE
 - Pyhton 3.13
-- Собственный API-ключ, привязанный к вашему IP-адресу (получить можно на сайте https://developer.brawlstars.com в секции "My Account") (Туториал - тык)
+- Собственный API-ключ, привязанный к вашему IP-адресу (получить можно на сайте https://developer.brawlstars.com в секции "My Account") [Туториал](https://youtu.be/oXUeYP98lj0?si=nSCuT091xJqWGG4b&t=15)
 - IQ выше 8
 
 # > Как запустить:
