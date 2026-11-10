@@ -51,4 +51,4 @@ BrawlToolbox - это простой и бесплатный инструмен�
 - Перевод режимов в `events.py` на Русский
 
   
-<div align="center"> _Made with ❤️. Stars are appreciated_
+<div align="center"> Made with ❤️. Stars are appreciated
