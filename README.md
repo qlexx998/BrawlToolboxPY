@@ -38,7 +38,7 @@ BrawlToolbox - это простой и бесплатный инструмен�
    - Telegram [DM]: [t.me/take_me_back_to_august](https://t.me/take_me_back_to_august)
    - Telegram Channel: [t.me/BrawltoolboxPY](https://t.me/BrawlToolboxPY)
    - X (Twitter): [x.com/qlexx998](https://x.com/qlexx998)
-   - Discord (username): alex998bs
+   - Discord (username): qlexx998
    - Предложить идею \ Пожаловаться на баг: https://forms.gle/v9smGwxSo7em5CKM8
 
 # > Todo:
