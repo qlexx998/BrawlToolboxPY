@@ -27,11 +27,12 @@ BrawlToolbox - это простой и бесплатный инструмен�
 - Вставьте ваш API-ключ в файл `API_TOKEN.py`
 - Запустите `menu.py`!
 
-# > Credit:
+# > Credit <3:
 - Brawlstats API -> [SharpBit/brawlstats](https://github.com/SharpBit/brawlstats)
+  * Brawlstats API Web -> [developer.brawlstars.com](https://developer.brawlstars.com/#/documentation)
 - BSInfoX API Web -> https://api.bsinfox.com/dev
   * BSInfoX API CDN -> [lot-xq/BSInfo-CDN](https://github.com/lot-xq/BSInfo-CDN)
-- 
+  
 
 # > Связь с автором:
    - Telegram [DM]: [t.me/take_me_back_to_august](https://t.me/take_me_back_to_august)
@@ -48,3 +49,6 @@ BrawlToolbox - это простой и бесплатный инструмен�
   * Групировка матчей в Ранкеде,
   * Фикс различных багов с дружеским боем.
 - Перевод режимов в `events.py` на Русский
+
+  
+<div align="center"> _Made with ❤️. Stars are appreciated_
