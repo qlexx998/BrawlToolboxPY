@@ -27,6 +27,12 @@ BrawlToolbox - это простой и бесплатный инструмен�
 - Вставьте ваш API-ключ в файл `API_TOKEN.py`
 - Запустите `menu.py`!
 
+# > Credit:
+- Brawlstats API -> [SharpBit/brawlstats](https://github.com/SharpBit/brawlstats)
+- BSInfoX API Web -> https://api.bsinfox.com/dev
+  * BSInfoX API CDN -> [lot-xq/BSInfo-CDN](https://github.com/lot-xq/BSInfo-CDN)
+- 
+
 # > Связь с автором:
    - Telegram [DM]: [t.me/take_me_back_to_august](https://t.me/take_me_back_to_august)
    - Telegram Channel: [t.me/BrawltoolboxPY](https://t.me/BrawlToolboxPY)
@@ -38,7 +44,7 @@ BrawlToolbox - это простой и бесплатный инструмен�
 - Новый пункт меню: Сравнить 2 профиля
 - Английская версия всей программы и репо
 - Фикс различных багов в Баттл логе, по типу:
-  Фикс бага с отображением места в шд,
-  Групировка матчей в Ранкеде,
-  Фикс различных багов с дружеским боем.
+  * Фикс бага с отображением места в шд,
+  * Групировка матчей в Ранкеде,
+  * Фикс различных багов с дружеским боем.
 - Перевод режимов в `events.py` на Русский
