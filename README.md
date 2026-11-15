@@ -17,14 +17,14 @@ BrawlToolbox - это простой и бесплатный инструмен�
 # > Требования:
 - IDE
 - Pyhton 3.13
-- Собственный API-ключ, привязанный к вашему IP-адресу (получить можно на сайте https://developer.brawlstars.com в секции "My Account") [Туториал](https://youtu.be/oXUeYP98lj0?si=nSCuT091xJqWGG4b&t=15)
+- Собственный API-ключ, привязанный к вашему IP-адресу (получить можно на сайте https://developer.brawlstars.com в секции "My Account") - **[Туториал](https://youtu.be/oXUeYP98lj0?si=nSCuT091xJqWGG4b&t=15)**
 - IQ выше 8
 
 # > Как запустить:
 - Скачайте последнюю версию из Releases
 - Откройте Папку "BrawlToolbox_v(номер версии)" в IDE
 - Установите `requriments.txt`
-- Вставьте ваш API-ключ в файл `API_TOKEN.py`
+- Вставьте ваш API-ключ в файл `settings.py`
 - Запустите `menu.py`!
 
 # > Credit <3:
@@ -32,6 +32,7 @@ BrawlToolbox - это простой и бесплатный инструмен�
   * Brawlstats API Web -> [developer.brawlstars.com](https://developer.brawlstars.com/#/documentation)
 - BSInfoX API Web -> https://api.bsinfox.com/dev
   * BSInfoX API CDN -> [lot-xq/BSInfo-CDN](https://github.com/lot-xq/BSInfo-CDN)
+- `Colorama` подстроена под [Dracula Theme](https://marketplace.visualstudio.com/items?itemName=dracula-theme.dracula) 
   
 
 # > Связь с автором:
