@@ -265,7 +265,7 @@ stats_rows = [
     (f" ● Сервер ID Иконки: {profile.icon.id}", Fore.GREEN, f"● Время в Роборубке: {profile.bestRoboRumbleTime} сек."),
     (f" ● Кубки: {profile.trophies} (Рекорд: {profile.highest_trophies}" + Fore.CYAN + " / " + Fore.WHITE + f"Рекорд по системе Max Tier: {seasonHighestTrophies})", Fore.MAGENTA, f"● Старые 35 Ранги: {legacy_ranks}"),
     (f" ● Всего Праймов: {profile.totalPrestigeLevel}", Fore.YELLOW, f"● Очки Мастерства: {mastery_pts:,}"),
-    (f" ● 15 Побед в испытании в этом месяце: {profile.isQualifiedFromChampionshipChallenge} (Рекорд: {challenge_wins} Побед)", Fore.CYAN, f"● Старые Престижы: {old_prestige}"),
+    (f" ● 15 Побед в испытании в этом месяце: {profile.isQualifiedFromChampionshipChallenge} (Рекорд: {challenge_wins} Побед)", Fore.CYAN, f"● Старые Престижи: {old_prestige}"),
 ]
 
 ansi_escape = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
