@@ -63,18 +63,18 @@ def display_control_panel():
         saved_tags = get_saved_tags()
         
         if saved_tags:
-            print(Style.BRIGHT + Fore.LIGHTGREEN_EX + '\n📌 СОХРАНЁННЫЕ ТЕГИ:')
+            print(Style.BRIGHT + Fore.LIGHTGREEN_EX + '\n--- СОХРАНЁННЫЕ ТЕГИ ---')
             for i, tag_obj in enumerate(saved_tags, 1):
                 print(Fore.LIGHTGREEN_EX + f"   {i}. {tag_obj['tag']}" + Fore.WHITE + f" ({tag_obj['name']})")
         else:
-            print(Style.BRIGHT + Fore.LIGHTBLACK_EX + '\n📌 СОХРАНЁННЫЕ ТЕГИ: нет')
+            print(Style.BRIGHT + Fore.LIGHTBLACK_EX + '\n--- СОХРАНЁННЫЕ ТЕГИ: нет ---')
     
         
         print(Style.BRIGHT + Fore.LIGHTCYAN_EX + '\n' + '-'*40)
         print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + 'КОМАНДЫ:')
         print(Fore.LIGHTGREEN_EX + '  /add' + Fore.WHITE + '    - Добавить новый тег')
         print(Fore.LIGHTGREEN_EX + '  /del' + Fore.WHITE + '    - Удалить тег')
-        print(Fore.LIGHTYELLOW_EX + '  /use' + Fore.WHITE + '    - Использовать тег (введите номер)')
+        print(Fore.LIGHTYELLOW_EX + '  /use' + Fore.WHITE + '    - Использовать тег')
         print(Fore.LIGHTCYAN_EX + '  /exit' + Fore.WHITE + '   - Выйти из панели')
         print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + '-'*40)
         
