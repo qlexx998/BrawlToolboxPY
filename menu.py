@@ -25,10 +25,10 @@ print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + '====================================
 print(Style.BRIGHT + Fore.LIGHTGREEN_EX + '\n                                                                        -  𝐌 𝐄 𝐍 𝐔  - ')
 print(Style.BRIGHT + Fore.LIGHTCYAN_EX + "1." + Fore.WHITE + " Получить информацию о игроке (Трофеи, Ранкед, Данные Боя, Бравлеры и т.д.)" + Style.BRIGHT + Fore.LIGHTCYAN_EX + "                     2." + Fore.WHITE + " Получить информацию о любом клубе")
 print("\n")
-print(Style.BRIGHT + Fore.LIGHTCYAN_EX + "3." + Fore.WHITE + " Получить информацию о ротации режимов и карт" + Style.BRIGHT + Fore.LIGHTCYAN_EX + "                                                   4." + Fore.WHITE + " Просмотреть Лидербрды(Кубки, бравлеры, клубы) ")
+print(Style.BRIGHT + Fore.LIGHTCYAN_EX + "3." + Fore.WHITE + " Получить информацию о ротации режимов и карт" + Style.BRIGHT + Fore.LIGHTCYAN_EX + "                                                   4." + Fore.WHITE + " Просмотреть Лидерборды(Все возможные) ")
 print("\n")
 print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + '5.' + Fore.WHITE + " INFO О ПРОГРАММЕ")
-print(Style.BRIGHT + Fore.LIGHTBLACK_EX + '\n💡 В режиме ввода тега используйте /ltag для открытия панели управления сохранёнными тегами, и добавьте /stag в playerStat.py и club.py!')
+print(Style.BRIGHT + Fore.LIGHTBLACK_EX + '\n💡 В режиме ввода тега используйте /ltag для открытия панели управления сохранёнными тегами, и добавьте /stag в playerStat.py и club.py')
 
 print("\n")
 print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + "💫 РАНДОМ СООБЩЕНИЕ:")
