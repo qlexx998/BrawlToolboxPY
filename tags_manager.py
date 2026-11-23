@@ -71,7 +71,7 @@ def display_control_panel():
     
         
         print(Style.BRIGHT + Fore.LIGHTCYAN_EX + '\n' + '-'*40)
-        print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + 'КОМАНДЫ:')
+        print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + '--- КОМАНДЫ ---')
         print(Fore.LIGHTGREEN_EX + '  /add' + Fore.WHITE + '    - Добавить новый тег')
         print(Fore.LIGHTGREEN_EX + '  /del' + Fore.WHITE + '    - Удалить тег')
         print(Fore.LIGHTYELLOW_EX + '  /use' + Fore.WHITE + '    - Использовать тег')
@@ -105,7 +105,7 @@ def display_control_panel():
         
         elif command == '/use':
             try:
-                use_input = input(Fore.LIGHTCYAN_EX + "Введите номер тега : ").strip().upper()
+                use_input = input(Fore.LIGHTCYAN_EX + "Введите номер тега: ").strip().upper()
             
                 saved_tags = get_saved_tags()
                 tag_index = int(use_input) - 1
@@ -123,3 +123,4 @@ def display_control_panel():
         
         else:
             print(Fore.LIGHTRED_EX + "Неизвестная команда")
+
