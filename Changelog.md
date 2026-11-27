@@ -1,9 +1,26 @@
 # > Changelog:
 ## **V1.2.1**
 - smth
+
 --- Изменения в `playerStats.py`: ---
-- Изменения `colorama` под новый дизайн Ранкеда 3.0
-- smth
+- Изменения `colorama` под новый дизайн Ranked 3.0
+- Теперь в статистике Бравлеров снова отображаются все возможные фильтры
+- В разделе с олд статистикой были добавлены новые параметры:
+  * `highestBossFightLevel`
+  * `highestRampageLevel`
+  * `highestPowerPlayPoints`
+  * `highestPowerPlayRank`
+  * `highestSoloLeague`
+  * `highestTeamLeague`
+  * `highestClubLeague`
+- Теперь видно иммено номер уровня славы (`fameTierName`)
+- В разделе с клубом были добавлены новые параметры: (также относится к `club.py`)
+  * Регион клуба (`countryCode`)
+  * Статистика мега-копилки (`"megaPig": {
+        "eventId": 37505,
+        "wins": 74,
+        "contributorCount": 22}`)
+  
 
 ## **V 1.2.0**
 - Программа была разбита на файлы
