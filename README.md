@@ -33,7 +33,7 @@ BrawlToolbox - это простой и бесплатный инструмен�
 - BSInfoX API Web -> https://api.bsinfox.com/dev
   * BSInfoX API CDN -> [lot-xq/BSInfo-CDN](https://github.com/lot-xq/BSInfo-CDN)
 - Beta Testers:
-  * [KartonNya](https://github.com/DimaVax)
+  * [KartonNya](https://github.com/KartonNya)
 - `Colorama` подстроена под [Dracula Theme](https://marketplace.visualstudio.com/items?itemName=dracula-theme.dracula) 
   
 
