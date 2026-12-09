@@ -46,7 +46,8 @@ BrawlToolbox - это простой и бесплатный инструмен�
 
 # > Todo for 2.0.0:
 - Новый пункт меню: Сравнить 2 профиля
-- SCID (4 strings)
+- SCID (4 strings) via BSinfoX API
+- Improved Leaderboards via BSinfoX API
 - Новый пункт меню: ToolboxBrowser - Endpoint Library (Скорее всего будет в 2.1.0)
 - Английская версия всей программы и репо
 - Records Colorama
