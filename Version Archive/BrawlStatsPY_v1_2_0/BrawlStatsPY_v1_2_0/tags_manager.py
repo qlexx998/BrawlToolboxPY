@@ -1,0 +1,125 @@
+import json
+import os
+from colorama import Fore, Style
+
+TAGS_FILE = "tags.json"
+
+def load_tags():
+
+    try:
+        if os.path.exists(TAGS_FILE):
+            with open(TAGS_FILE, 'r', encoding='utf-8') as f:
+                return json.load(f)
+    except Exception as e:
+        print(Fore.LIGHTRED_EX + f"Error loading tags: {e}")
+    return {"saved_tags": []}
+
+def save_tags(data):
+    try:
+        with open(TAGS_FILE, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        return True
+    except Exception as e:
+        print(Fore.LIGHTRED_EX + f"Error saving tags: {e}")
+        return False
+
+def add_saved_tag(tag, name=""):
+    data = load_tags()
+    tag = tag.upper()
+    
+    if any(t['tag'] == tag for t in data['saved_tags']):
+        return False, "Тег уже сохранён"
+    
+    data['saved_tags'].append({
+        'tag': tag,
+        'name': name if name else f"Tag {len(data['saved_tags']) + 1}"
+    })
+    
+    if save_tags(data):
+        return True, f"✓ Тег {tag} добавлен"
+    return False, "Ошибка при сохранении"
+
+def delete_saved_tag(index):
+    data = load_tags()
+    
+    if 0 <= index < len(data['saved_tags']):
+        deleted_tag = data['saved_tags'].pop(index)
+        if save_tags(data):
+            return True, f"✓ Тег {deleted_tag['tag']} удалён"
+    return False, "Неверный индекс"
+
+
+
+def get_saved_tags():
+    data = load_tags()
+    return data['saved_tags']
+
+def display_control_panel():
+    while True:
+        print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + '\n' + '='*40)
+        print(Style.BRIGHT + Fore.LIGHTCYAN_EX + '         ПАНЕЛЬ УПРАВЛЕНИЯ ТЕГАМИ')
+        print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + '='*40)
+        
+        saved_tags = get_saved_tags()
+        
+        if saved_tags:
+            print(Style.BRIGHT + Fore.LIGHTGREEN_EX + '\n📌 СОХРАНЁННЫЕ ТЕГИ:')
+            for i, tag_obj in enumerate(saved_tags, 1):
+                print(Fore.LIGHTGREEN_EX + f"   {i}. {tag_obj['tag']}" + Fore.WHITE + f" ({tag_obj['name']})")
+        else:
+            print(Style.BRIGHT + Fore.LIGHTBLACK_EX + '\n📌 СОХРАНЁННЫЕ ТЕГИ: нет')
+    
+        
+        print(Style.BRIGHT + Fore.LIGHTCYAN_EX + '\n' + '-'*40)
+        print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + 'КОМАНДЫ:')
+        print(Fore.LIGHTGREEN_EX + '  /add' + Fore.WHITE + '    - Добавить новый тег')
+        print(Fore.LIGHTGREEN_EX + '  /del' + Fore.WHITE + '    - Удалить тег')
+        print(Fore.LIGHTYELLOW_EX + '  /use' + Fore.WHITE + '    - Использовать тег (введите номер)')
+        print(Fore.LIGHTCYAN_EX + '  /exit' + Fore.WHITE + '   - Выйти из панели')
+        print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + '-'*40)
+        
+        command = input(Fore.LIGHTGREEN_EX + "\nВведите команду: ").strip().lower()
+        
+        if command == '/add':
+            tag_input = input(Fore.LIGHTCYAN_EX + "Введите тег: ").strip().upper()
+            if tag_input:
+                name_input = input(Fore.LIGHTCYAN_EX + "Введите название (опционально): ").strip()
+                success, message = add_saved_tag(tag_input, name_input)
+                color = Fore.LIGHTGREEN_EX if success else Fore.LIGHTRED_EX
+                print(color + message)
+            else:
+                print(Fore.LIGHTRED_EX + "Тег не может быть пустым")
+        
+        elif command == '/del':
+            saved_tags = get_saved_tags()
+            if saved_tags:
+                try:
+                    index = int(input(Fore.LIGHTCYAN_EX + "Введите номер тега для удаления: ")) - 1
+                    success, message = delete_saved_tag(index)
+                    color = Fore.LIGHTGREEN_EX if success else Fore.LIGHTRED_EX
+                    print(color + message)
+                except ValueError:
+                    print(Fore.LIGHTRED_EX + "Неверный номер")
+            else:
+                print(Fore.LIGHTRED_EX + "Нет сохранённых тегов")
+        
+        elif command == '/use':
+            try:
+                use_input = input(Fore.LIGHTCYAN_EX + "Введите номер тега : ").strip().upper()
+            
+                saved_tags = get_saved_tags()
+                tag_index = int(use_input) - 1
+                if 0 <= tag_index < len(saved_tags):
+                    return saved_tags[tag_index]['tag']
+                else:
+                        print(Fore.LIGHTRED_EX + "Неверный номер тега")
+            except ValueError:
+                print(Fore.LIGHTRED_EX + "Неверный ввод")
+        
+        
+        elif command == '/exit':
+            print(Fore.LIGHTGREEN_EX + "Возврат к вводу тега...")
+            return None
+        
+        else:
+            print(Fore.LIGHTRED_EX + "Неизвестная команда")
