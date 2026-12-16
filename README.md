@@ -44,9 +44,7 @@ BrawlToolbox - это простой и бесплатный инструмен�
    - Discord (username): qlexx998
    - Предложить идею \ Пожаловаться на баг: https://forms.gle/v9smGwxSo7em5CKM8
 
-# > Todo for 2.0.0:
-- Новый пункт меню: Сравнить 2 профиля
-- SCID (4 strings) via BSinfoX API
+# > Todo:
 - Improved Leaderboards via BSinfoX API
 - Новый пункт меню: ToolboxBrowser - Endpoint Library (Скорее всего будет в 2.1.0)
 - Английская версия всей программы и репо
