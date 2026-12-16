@@ -15,17 +15,18 @@ BrawlToolbox - это простой и бесплатный инструмен�
 - Просмотр ротации режимов и карт в Brawl Stars
 
 # > Требования:
-- IDE
 - Pyhton 3.13
 - Собственный API-ключ, привязанный к вашему IP-адресу (получить можно на сайте https://developer.brawlstars.com в секции "My Account") - **[Туториал](https://youtu.be/oXUeYP98lj0?si=nSCuT091xJqWGG4b&t=15)**
 - IQ выше 8
+<img src="https://github.com/qlexx998/BrawlToolboxPY/blob/main/Assets/api_token_web_asset.png?raw=true" alt="api_token_web_asset" width="450" height="350">
 
 # > Как запустить:
 - Скачайте последнюю версию из Releases
-- Откройте Папку "BrawlToolbox_v(номер версии)" в IDE
+- Откройте Папку "BrawlToolbox_v(version)" в IDE
 - Установите `requriments.txt`
 - Вставьте ваш API-ключ в файл `settings.py`
 - Запустите `menu.py`!
+<img src="https://github.com/qlexx998/BrawlToolboxPY/blob/main/Assets/api_token_asset.png?raw=true" alt="api_token_asset" width="450" height="350">
 
 # > Credit <3:
 - Brawlstats API -> [SharpBit/brawlstats](https://github.com/SharpBit/brawlstats)
