@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1> Changelog: </h1>
+<h1> Changelog </h1>
 
 </div>
 
