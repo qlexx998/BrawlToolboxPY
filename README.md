@@ -48,12 +48,8 @@
    - Предложить идею \ Пожаловаться на баг: https://forms.gle/v9smGwxSo7em5CKM8
 
 # > Todo:
-- Improved Leaderboards via BSinfoX API
 - Новый пункт меню: ToolboxBrowser - Endpoint Library (Скорее всего будет в 2.1.0)
 - Английская версия всей программы и репо
-- Records Colorama
-- Old Ranks Colorama
-- ID Translator
 - Перевод режимов в `events.py` на Русский
 
   
