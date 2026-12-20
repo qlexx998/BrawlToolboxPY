@@ -53,4 +53,4 @@
 - Перевод режимов в `events.py` на Русский
 
   
-<div align="center"> Made with ❤️. Stars are appreciated </div>
+<div align="center"> Made with ❤️. Stars are appreciated  </div>
