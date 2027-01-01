@@ -1,7 +1,7 @@
 settings = {
    "api_token": "", # -> developer.brawlstars.com                         \ type: ignore
-   "main_Saved_playerTAG": "", # Ваш главный сохраненный тег игрока
-   "main_Saved_ClubTAG": "", # Ваш главный сохраненный тег клуба
+   "main_Saved_playerTAG": "#", # Ваш главный сохраненный тег игрока
+   "main_Saved_ClubTAG": "#", # Ваш главный сохраненный тег клуба
    "apiLangGlobal": "ru", # Язык API (Рекомендуется ru)
    "always_show_progress_playerStats": "n", # Всегда показывать прогресс в статистике игрока без подтверждения (y/n)
    "always_show_battleLog_playerStats": "n", # Всегда показывать лог боев без подтверждения (y/n)
@@ -10,7 +10,7 @@ settings = {
    "defaultGTMtime": "2" # Часовой пояс GTM по умолчанию 
 }
 
-brawltoolboxPY_version = "v2.0.0"
+brawltoolboxPY_version = "v2.1.0"
 
 
 
