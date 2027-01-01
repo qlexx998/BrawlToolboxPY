@@ -27,7 +27,7 @@ def fetch_unofficial_club(member_tag: str, expected_club_tag: str) -> dict:
         unofficial_club = data.get("club", {}) if isinstance(data, dict) else {}
         if not isinstance(unofficial_club, dict):
             return {}
-
+        
         returned_tag = unofficial_club.get("tag")
         if returned_tag and returned_tag.lstrip("#").upper() != expected_club_tag.lstrip("#").upper():
             return {}
@@ -46,28 +46,72 @@ print(Style.BRIGHT + Fore.LIGHTGREEN_EX + "                                     
 
 print(Style.BRIGHT + Fore.LIGHTGREEN_EX + '                                                                   -  КОММАНДЫ  - \n')
 print(Style.BRIGHT + Fore.LIGHTCYAN_EX + "                    1. /stag" + Fore.WHITE + " - Использовать главный сохраненный тег" + Style.BRIGHT + Fore.LIGHTCYAN_EX + "                 2. /rtag" + Fore.WHITE + " - Сгенерировать случайный тег" + Fore.LIGHTBLACK_EX + " (Может не работать)\n")
-print(Style.BRIGHT + Fore.LIGHTCYAN_EX + "                    3. /ltag" + Fore.WHITE + " - Открыть панель управления тегами\n")
+print(Style.BRIGHT + Fore.LIGHTCYAN_EX + "                    3. /ltag" + Fore.WHITE + " - Открыть панель управления тегами" + Style.BRIGHT + Fore.LIGHTCYAN_EX + "                     4. /find" + Fore.WHITE + " - Найти клубы по имени\n")
 
 stag = settings["main_Saved_ClubTAG"]
 
 print(Fore.LIGHTGREEN_EX + "┌")
 club_tag_input = input(Fore.LIGHTGREEN_EX + "└> Введите Тег или используйте Команду: ")
 
-if club_tag_input.strip() == '/stag':
+if club_tag_input.lower() == '/stag':
     if stag:
         club_tag_input = stag
         print(Fore.LIGHTGREEN_EX + f"Использован сохраненный тег: {club_tag_input}")
     else:
         print(Fore.LIGHTRED_EX + "Сохраненный тег не установлен!")
-        club_tag_input = input(Fore.LIGHTGREEN_EX + "Введите тег клуба: ")
-elif club_tag_input.strip() == '/ltag':
+        club_tag_input = input(Fore.LIGHTGREEN_EX + "\nВведите тег клуба: ")
+elif club_tag_input.lower() == '/ltag':
     selected_tag = display_control_panel("club")
     if selected_tag:
         club_tag_input = selected_tag
         print(Fore.LIGHTGREEN_EX + f"Выбран клуб: {club_tag_input}")
     else:
         print(Fore.LIGHTYELLOW_EX + "Панель закрыта без выбора")
-        club_tag_input = input(Fore.LIGHTGREEN_EX + "Введите тег клуба: ")
+        club_tag_input = input(Fore.LIGHTGREEN_EX + "\nВведите тег клуба: ")
+elif club_tag_input.lower() == '/find':
+    search_name = input(Fore.LIGHTGREEN_EX + "\nВведите имя клуба для поиска: ")
+    print(Fore.LIGHTBLACK_EX + f"\nПоиск клубов с именем '{search_name}'...")
+    try:
+        search_response = requests.get(
+            f"{UNOFFICIAL_BASE}/club/search",
+            params={"query": search_name, "lang": settings["apiLangGlobal"]},
+            timeout=10,
+        )
+        search_response.raise_for_status()
+        search_data = search_response.json()
+        if (
+            not isinstance(search_data, dict)
+            or not isinstance(search_data.get("data"), dict)
+            or not isinstance(search_data["data"].get("clubs"), list)
+            or any(not isinstance(club_data, dict) for club_data in search_data["data"]["clubs"])
+        ):
+            raise ValueError("Некорректный ответ поиска клубов")
+
+        search_results = search_data["data"]["clubs"]
+        if search_results:
+            result_count = len(search_results)
+            if result_count % 10 == 1 and result_count % 100 != 11:
+                result_verb, club_form = "Найден", "клуб"
+            elif result_count % 10 in (2, 3, 4) and result_count % 100 not in (12, 13, 14):
+                result_verb, club_form = "Найдено", "клуба"
+            else:
+                result_verb, club_form = "Найдено", "клубов"
+            print(Fore.LIGHTGREEN_EX + f"{result_verb} {result_count} {club_form}:")
+            for club_data in search_results:
+                print(
+                    Fore.WHITE
+                    + f" - {club_data.get('name', 'Неизвестно')}"
+                    + f" | Тег: {club_data.get('tag', 'Неизвестно')}"
+                    + f" | Тип: {club_data.get('type', 'Неизвестно')}"
+                    + f" | " + Fore.LIGHTYELLOW_EX + f"Кубки: {club_data.get('trophies', 'Неизвестно')}" + Fore.WHITE
+                    + f" | " + Fore.GREEN + f"Участники: {club_data.get('memberCount', 'Неизвестно')}" + Fore.WHITE
+                    + f" | Код страны: {club_data.get('countryCode') or 'N/A'}"
+                )
+        else:
+            print(Fore.LIGHTYELLOW_EX + "Клубы не найдены.")
+    except (requests.RequestException, ValueError) as error:
+        print(Fore.LIGHTRED_EX + f"Ошибка при поиске клубов: {error}")
+    club_tag_input = input(Fore.LIGHTGREEN_EX + "\nВведите тег клуба: ")
 
 club = client.get_club(club_tag_input)
     
@@ -90,6 +134,9 @@ print(f" ● Описание: {club.description}")
 print(" ● ID иконки:" + Fore.BLUE + f" {club.badge_id}")
 print(" ● Фемели Френдли клуб: " + Fore.GREEN + f"{club.isFamilyFriendly}")
 unofficial_club = fetch_unofficial_club(club.members[0].tag, club.tag) if club.members else {}
+club_id = unofficial_club.get("id", {})
+if not isinstance(club_id, dict):
+        club_id = {}
 country_code = unofficial_club.get("countryCode") or getattr(club, "country_code", getattr(club, "countryCode", None))
 mega_pig = unofficial_club.get("megaPig") or getattr(club, "megaPig", getattr(club, "mega_pig", None))
 print(" ● Код страны: " + Fore.LIGHTCYAN_EX + f"{country_code or 'N/A'}")
@@ -110,6 +157,7 @@ elif mega_pig:
                 )
 else:
         print(Fore.LIGHTMAGENTA_EX + " ● Mega Pig: N/A")
+print(Fore.LIGHTBLACK_EX + f" ● High: {club_id.get('high')}, Low: {club_id.get('low')}\n")
     
 def sort_members(member):
         return member.trophies
@@ -162,7 +210,7 @@ for i, member in enumerate(members_sorted, 1):
         + Fore.WHITE          + f"  |  "
         + Fore.LIGHTBLUE_EX   + f"Ранговое Эло: "
         + current_color       + f"{ranked_elo}"
-        + Fore.WHITE   + f"  |  Рекорд Эло" + Fore.LIGHTBLUE_EX + f" (все время): "
+        + Fore.WHITE   + f"  |  Рекорд Эло" + Fore.LIGHTBLUE_EX + f" (рекорд): "
         + alltime_color       + f"{all_time_ranked_elo}"
     )
 
