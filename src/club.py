@@ -44,7 +44,7 @@ print(Style.BRIGHT + Fore.LIGHTGREEN_EX + "                                     
 print(Style.BRIGHT + Fore.LIGHTGREEN_EX + "                                                              | (__| |_| |_| | _ (_-<     ")
 print(Style.BRIGHT + Fore.LIGHTGREEN_EX + "                                                               \___|____\___/|___/__/     ")
 
-print(Style.BRIGHT + Fore.LIGHTGREEN_EX + '                                                                   -  КОММАНДЫ  - \n')
+print(Style.BRIGHT + Fore.LIGHTGREEN_EX + '                                                                   -  КОМАНДЫ  - \n')
 print(Style.BRIGHT + Fore.LIGHTCYAN_EX + "                    1. /stag" + Fore.WHITE + " - Использовать главный сохраненный тег" + Style.BRIGHT + Fore.LIGHTCYAN_EX + "                 2. /rtag" + Fore.WHITE + " - Сгенерировать случайный тег" + Fore.LIGHTBLACK_EX + " (Может не работать)\n")
 print(Style.BRIGHT + Fore.LIGHTCYAN_EX + "                    3. /ltag" + Fore.WHITE + " - Открыть панель управления тегами" + Style.BRIGHT + Fore.LIGHTCYAN_EX + "                     4. /find" + Fore.WHITE + " - Найти клубы по имени\n")
 
