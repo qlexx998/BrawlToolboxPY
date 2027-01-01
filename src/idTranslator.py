@@ -189,7 +189,6 @@ def translate_bc_pin_id(pin_id: int) -> str:
     return "Неизвестно"
 
 
-
 def translate_player_thumbnail_name(icon_id: int) -> str:
     if icon_id is None:
         return "Неизвестно"
@@ -249,6 +248,59 @@ def translate_record_level(record_lvl_id: int, lang: str = settings['apiLangGlob
         print(Fore.LIGHTBLACK_EX + f"[BSInfoX API] Некорректный JSON уровень: {e}")
     return "Неизвестно", "Неизвестно", "Неизвестно"     
 
+def translate_spray_id(spray_id: int, lang: str = settings['apiLangGlobal']) -> tuple:
+    if spray_id is None:
+        return "Неизвестно", "Неизвестно", "Неизвестно"
+
+    try:
+        resp = requests.get(
+            f"{UNOFFICIAL_BASE}/spray/{spray_id}",
+            params={"lang": lang},
+            timeout=10,
+        )
+        if resp.status_code == 200:
+            spray_data = resp.json().get("spray", {})
+            return(
+                spray_data.get("name", "Неизвестно"),
+                spray_data.get("character", "Неизвестно"),
+                spray_data.get("skin", "Неизвестно"),
+                spray_data.get("rarity", "Неизвестно")
+            )
+        print(Fore.LIGHTBLACK_EX + f"[BSInfoX API] Статус {resp.status_code} для уровня {spray_id}")
+    except requests.RequestException as e:
+        print(Fore.LIGHTBLACK_EX + f"[BSInfoX API] Ошибка запроса уровня: {e}")
+    except ValueError as e:
+        print(Fore.LIGHTBLACK_EX + f"[BSInfoX API] Некорректный JSON: {e}")
+    return "Неизвестно", "Неизвестно", "Неизвестно"     
+
+def translate_brawler_class_id(class_id: int, lang: str = settings['apiLangGlobal']) -> tuple:
+    if class_id is None:
+        return "Неизвестно", "Неизвестно", "Неизвестно"
+
+    try:
+        resp = requests.get(
+            f"{UNOFFICIAL_BASE}/class/{class_id}",
+            params={"lang": lang},
+            timeout=10,
+        )
+        if resp.status_code == 200:
+            spray_data = resp.json().get("class", {})
+            return(
+                spray_data.get("name", "Неизвестно"),
+                spray_data.get("brawlers", "Неизвестно"),
+            )
+        print(Fore.LIGHTBLACK_EX + f"[BSInfoX API] Статус {resp.status_code} для класса {class_id}")
+    except requests.RequestException as e:
+        print(Fore.LIGHTBLACK_EX + f"[BSInfoX API] Ошибка запроса уровня: {e}")
+    except ValueError as e:
+        print(Fore.LIGHTBLACK_EX + f"[BSInfoX API] Некорректный JSON: {e}")
+    return "Неизвестно", "Неизвестно", "Неизвестно"     
+
+def translate_skin_rarity(skin_rarity_id: int, lang: str = settings['apiLangGlobal']) -> str:
+    if skin_rarity_id is None:
+        return "Неизвестно", "Неизвестно", "Неизвестно"
+
+
 def translate_skin_rarity(skin_rarity_id: int, lang: str = settings['apiLangGlobal']) -> str:
     if skin_rarity_id is None:
         return "Неизвестно", "Неизвестно", "Неизвестно"
@@ -307,7 +359,7 @@ def translate_gamemode_id(gamemode_id: int, lang: str = settings['apiLangGlobal'
 
 def translate_map_id(map_id: int, lang: str = settings['apiLangGlobal']) -> str:
     if map_id is None:
-            return "Неизвестно", "Неизвестно", "Неизвестно", "Неизвестно"
+            return "Неизвестно", "Неизвестно", "Неизвестно", "Неизвестно", "SUPERCELL"
 
     try:
         resp = requests.get(
@@ -323,17 +375,18 @@ def translate_map_id(map_id: int, lang: str = settings['apiLangGlobal']) -> str:
                 map_data.get("gameMode", "Неизвестно"),
                 map_data.get("theme", "Неизвестно"),
                 map_data.get("disabled", "Неизвестно"),
+                map_data.get("communityCredit", "SUPERCELL")
             )
         print(Fore.LIGHTBLACK_EX + f"[BSInfoX API] Статус {resp.status_code} для {map_id}")
     except requests.RequestException as e:
         print(Fore.LIGHTBLACK_EX + f"[BSInfoX API] Ошибка запроса: {e}")
     except ValueError as e:
         print(Fore.LIGHTBLACK_EX + f"[BSInfoX API] Некорректный JSON: {e}")
-    return "Неизвестно", "Неизвестно", "Неизвестно", "Неизвестно"
+    return "Неизвестно", "Неизвестно", "Неизвестно", "SUPERCELL"
 
 def translate_map_theme_id(map_theme_id: int, lang: str = settings['apiLangGlobal']) -> str:
     if map_theme_id is None:
-            return "Неизвестно", "Неизвестно", "Неизвестно", "Неизвестно"
+            return "Неизвестно", "Неизвестно", "Неизвестно", "Неизвестно", "SUPERCELL"
 
     try:
         resp = requests.get(
@@ -513,6 +566,28 @@ elif id_input.startswith("230"):
     print(Fore.CYAN + f"Описание способности: " + Fore.WHITE + f"{gadget_description}")
     print(Fore.CYAN + "CDN: " + Fore.WHITE + f"https://cdn.bsinfox.com/gadget/{id_input}.png" + Fore.CYAN + " (КЛИКАБЕЛЬНАЯ ССЫЛКА)")
 
+elif id_input.startswith("680"):
+    print(Fore.CYAN + "ТИП: SPRAY ID")
+    spray_name, spray_brawler, spray_skin, spray_rarity = translate_spray_id(int(id_input))
+    print(Fore.CYAN + f"API название: " + Fore.WHITE + f"{spray_name}")
+    print(Fore.CYAN + f"Пренадлежит Бравлеру (codename): " + Fore.WHITE + f"{spray_brawler}")
+    print(Fore.CYAN + f"Пренадлежит Скину (codename): " + Fore.WHITE + f"{spray_skin}")
+    print(Fore.CYAN + f"Редкость Спрея: " + Fore.WHITE + f"{spray_rarity}")
+    print(Fore.CYAN + "CDN: " + Fore.WHITE + f"https://cdn.bsinfox.com/spray/{id_input}.png" + Fore.CYAN + " (КЛИКАБЕЛЬНАЯ ССЫЛКА)")
+
+elif id_input.startswith("900"):
+    print(Fore.CYAN + "ТИП: BRAWLER CLASS ID")
+    class_name, class_brawlers = translate_brawler_class_id(int(id_input))
+    print(Fore.CYAN + f"API название: " + Fore.WHITE + f"{class_name}")
+    if isinstance(class_brawlers, list):
+        class_brawlers = "\n".join(
+            f"{brawler.get('name', 'Неизвестно')}" + Fore.LIGHTBLUE_EX + " / " + Fore.CYAN + f"{brawler.get('cdn', 'Неизвестно')}" + Fore.LIGHTBLACK_EX + f" [{brawler.get('id', 'Неизвестно')}]" + Fore.WHITE
+            for brawler in class_brawlers
+            if isinstance(brawler, dict)
+        )
+    print(Fore.CYAN + "Бравлеры в классе: \n\n" + Fore.WHITE + f"{class_brawlers}\n")
+    print(Fore.CYAN + "CDN: " + Fore.WHITE + f"https://cdn.bsinfox.com/class/{id_input}.png" + Fore.CYAN + " (КЛИКАБЕЛЬНАЯ ССЫЛКА)")
+
 elif id_input.startswith("620"):
     print(Fore.CYAN + "ТИП: GEAR ID")
     gear_name, gear_description = translate_gear_id(int(id_input))
@@ -528,14 +603,15 @@ elif id_input.startswith("430"):
     print(Fore.CYAN + "ID градиента: " + Fore.WHITE + f"{color_gradient_id}")
 
 elif id_input.startswith("150"):
-    map_name, map_codename, map_gamemode, map_theme, map_disabled = translate_map_id(int(id_input))
+    map_name, map_codename, map_gamemode, map_theme, map_disabled, map_author = translate_map_id(int(id_input))
     print(Fore.CYAN + "ТИП: MAP ID")
     print(Fore.CYAN + "API Name: " + Fore.WHITE + f"{map_name}")
     print(Fore.CYAN + "API Codename: " + Fore.WHITE + f"{map_codename}")
     print(Fore.CYAN + "Режим: " + Fore.WHITE + f"{map_gamemode} | {translate_gamemode_id(int(map_gamemode))[0]}")
     print(Fore.CYAN + "Тема: " + Fore.WHITE + f"{map_theme} | {translate_map_theme_id(int(map_theme))[0]}")
-    print(Fore.CYAN + "Недоступен: " + Fore.WHITE + f"{map_disabled}")
-    print(Fore.CYAN + "CDN: " + Fore.WHITE + f"https://cdn.bsinfox.com/maps/{id_input}.png" + Fore.CYAN + " (КЛИКАБЕЛЬНАЯ ССЫЛКА)")
+    print(Fore.CYAN + "Карта недоступна: " + Fore.WHITE + f"{map_disabled}")
+    print(Fore.CYAN + "Автор карты: " + Fore.WHITE + f"{map_author}")
+    print(Fore.CYAN + "CDN: " + Fore.WHITE + f"https://cdn.bsinfox.com/locations/{id_input}.png" + Fore.CYAN + " (КЛИКАБЕЛЬНАЯ ССЫЛКА)")
 
 elif id_input.startswith("470"):
     map_theme_name, map_theme_width, map_theme_height, map_theme_disabled = translate_map_theme_id(int(id_input))
