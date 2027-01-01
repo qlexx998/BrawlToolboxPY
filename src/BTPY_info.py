@@ -13,7 +13,7 @@ print(" |___|_|\_|_| \___/ \n\n")
 
 
 print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + '● Github: ' + Fore.CYAN + "https://github.com/qlexx998/BrawlToolboxPY")
-print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + '\n● Послельняя версия программы: ' + Fore.WHITE + f'{brawltoolboxPY_version} RELEASE [ОБНОВЛЕНИЕ 2026-12-21]')
+print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + '\n● Послельняя версия программы: ' + Fore.WHITE + f'{brawltoolboxPY_version} RELEASE [ОБНОВЛЕНИЕ 2027-01-01]')
 print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + "● Допустимые символы для тега игрока/клуба:" + Fore.WHITE + " (Программа может читать тег даже без #) 0, 2, 8, 9, P, Y, L, Q, G, R, J, C, U, V. Также, тег должен быть  3 или более символов и не должен содержать пробелов.")
 print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + "● " + Fore.WHITE + "Если у вас возникнули  проблемы с выходом в меню через кнопку 'Enter', перезапустите menu.py")
 print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + "● " + Fore.WHITE + "Инпуты которые работают с тегами игроков/клубов принимают САМУ КОММАНДУ (включая слэш), а не её номер.")
