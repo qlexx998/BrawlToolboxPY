@@ -823,8 +823,10 @@ if boss_speedruns:
     boss_difficulty_level = boss_speedrun.get("difficulty", "N/A")
     boss_event_id = boss_event.get("id", "N/A")
     boss_mode_id = boss_event.get("mode_id", "N/A")
+    boss_time_minutes = boss_time // 60
+    boss_time_seconds = boss_time % 60
     print(
-        Fore.LIGHTCYAN_EX + f"\n ● СПИДРАНЫ БОССОВ:" + Fore.CYAN + f" {boss_time} секунд "
+        Fore.LIGHTCYAN_EX + f"\n ● СПИДРАНЫ БОССОВ:" + Fore.CYAN + f" {boss_time} секунд / {boss_time_minutes}:{boss_time_seconds} "
         + Fore.WHITE + f"| {boss_difficulty}" + Fore.LIGHTBLACK_EX + f" [ID: {boss_difficulty_level}] \n"
         + Fore.WHITE + f"   Ивент ID: {boss_event_id} & Режим ID: {boss_mode_id}"
     )
