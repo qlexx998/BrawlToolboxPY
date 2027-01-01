@@ -31,6 +31,12 @@ def fetch_unofficial(tag: str) -> dict:
 
             stats = data.get("stats", {})
             legacy = data.get("legacy", {})
+            player_id = data.get("id", {})
+            if not isinstance(player_id, dict):
+                player_id = {}
+            scid = data.get("scid", {})
+            if not isinstance(scid, dict):
+                scid = {}
             battle_card = data.get("battleCard", {})
             favorite_brawler = battle_card.get("favoriteBrawler", {})
 
@@ -51,6 +57,9 @@ def fetch_unofficial(tag: str) -> dict:
             normalized = dict(data)
             normalized["brawlers"] = normalized_brawlers
             normalized.update({
+                "high_data": player_id.get("high"),
+                "low_data": player_id.get("low"),
+                "scid1": scid.get("scid"),
                 "creationYear": stats.get("accountCreatedYear"),
                 "playedHours": stats.get("playedHours"),
                 "prestige": legacy.get("prestige"),
@@ -188,6 +197,24 @@ def translate_fav_brawler_id(favouriteBrawler: int, lang: str = settings['apiLan
     return "Неизвестно", "Неизвестно"
 
 
+def elo_color(elo):
+    if not isinstance(elo, (int, float)):
+        return Fore.WHITE
+    ranges = [
+        (1499,  Fore.WHITE),
+        (2999,  Fore.LIGHTYELLOW_EX),
+        (4499,  Fore.LIGHTCYAN_EX),
+        (5999,  Fore.MAGENTA),
+        (8249,  Fore.RED),
+        (11249,  Fore.GREEN),
+        (11250, Fore.BLACK),
+        (80000, Fore.BLACK),
+    ]
+    for threshold, color in ranges:
+        if elo <= threshold:
+            return color
+    return Fore.WHITE
+
 def translate_fav_brawler_skin_id(favouriteBrawler: int, lang: str = settings['apiLangGlobal']) -> tuple:
     if favouriteBrawler is None:
         return "Неизвестно", "N/A"
@@ -270,9 +297,9 @@ print(Style.BRIGHT + Fore.LIGHTGREEN_EX + "                                     
 print(Style.BRIGHT + Fore.LIGHTGREEN_EX + "                                                             |_| |_| \___/_| |_|_\___|    ") 
 
 
-print(Style.BRIGHT + Fore.LIGHTGREEN_EX + '                                                                   -  КОММАНДЫ  - \n')
+print(Style.BRIGHT + Fore.LIGHTGREEN_EX + '                                                                   -  КОМАНДЫ  - \n')
 print(Style.BRIGHT + Fore.LIGHTCYAN_EX + "                    1. /stag" + Fore.WHITE + " - Использовать главный сохраненный тег" + Style.BRIGHT + Fore.LIGHTCYAN_EX + "                 2. /rtag" + Fore.WHITE + " - Сгенерировать случайный тег" + Fore.LIGHTBLACK_EX + " (Может не работать)\n")
-print(Style.BRIGHT + Fore.LIGHTCYAN_EX + "                    3. /ltag" + Fore.WHITE + " - Открыть панель управления тегами\n")
+print(Style.BRIGHT + Fore.LIGHTCYAN_EX + "                    3. /ltag" + Fore.WHITE + " - Открыть панель управления тегами" + Style.BRIGHT + Fore.LIGHTCYAN_EX + "                     4. /find" + Fore.WHITE + " - Найти игроков по имени\n")
 
 stag = settings["main_Saved_playerTAG"]
 
@@ -284,17 +311,17 @@ def generate_random_tag():
 print(Fore.LIGHTGREEN_EX + "┌")
 player_tag_input = input(Fore.LIGHTGREEN_EX + "└> Введите Тег или используйте Команду: ")
 
-if player_tag_input.strip() == '/rtag':
+if player_tag_input.lower() == '/rtag':
     player_tag_input = generate_random_tag()
     print(Fore.LIGHTGREEN_EX + f"Сгенерированный тег: {player_tag_input}")
-elif player_tag_input.strip() == '/stag':
+elif player_tag_input.lower() == '/stag':
     if stag:
         player_tag_input = stag
         print(Fore.LIGHTGREEN_EX + f"Использован сохраненный тег: {player_tag_input}")
     else:
         print(Fore.LIGHTRED_EX + "Сохраненный тег не установлен")
         player_tag_input = input(Fore.LIGHTGREEN_EX + "Введите тег: ")
-elif player_tag_input.strip() == '/ltag':
+elif player_tag_input.lower() == '/ltag':
     selected_tag = display_control_panel("playerStats")
     if selected_tag:
         player_tag_input = selected_tag
@@ -302,6 +329,73 @@ elif player_tag_input.strip() == '/ltag':
     else:
         print(Fore.LIGHTYELLOW_EX + "Панель закрыта без выбора")
         player_tag_input = input(Fore.LIGHTGREEN_EX + "Введите тег: ")
+elif player_tag_input.lower() == '/find':
+
+    search_name = input(Fore.LIGHTGREEN_EX + "Введите имя для поиска: ")
+    search_limit = int(input(Fore.LIGHTGREEN_EX + "Введите лимит результатов поиска (по умолчанию 50): ") or 50)
+    search_page = int(input(Fore.LIGHTGREEN_EX + "Введите страницу поиска (по умолчанию 1): ") or 1)
+    print(Fore.CYAN + "\n ● Фильтры поиска: \n" + Fore.WHITE + " N: По Имени \n T: Кубки \n HT: Макс. кубки \n HR: Рекорд по Эло \n R: Текущее Эло \n")
+    search_filter = (input(Fore.LIGHTGREEN_EX + "Введите фильтр поиска (по умолчанию N): ") or "N").upper()
+
+    filter_mapping = {
+        "N": "relevance",
+        "T": "trophies",
+        "HT": "highest_trophies",
+        "HR": "highest_ranked",
+        "R": "ranked",
+    }
+
+
+    print(Fore.LIGHTBLACK_EX + f"\nПоиск игроков с именем '{search_name}'...")
+    try:
+        if search_filter not in filter_mapping:
+            print(Fore.LIGHTYELLOW_EX + f"Неизвестный фильтр '{search_filter}', используется поиск по имени.")
+        search_response = requests.get(
+            f"{UNOFFICIAL_BASE}/player/search",
+            params={
+                "query": search_name,
+                "limit": search_limit,
+                "page": search_page,
+                "exact": "false",
+                "exclude_exact": "false",
+                "sort": filter_mapping.get(search_filter, "relevance"),
+                "include_counts": "true",
+            },
+            timeout=10,
+        )
+        search_response.raise_for_status()
+        search_data = search_response.json()
+        if (
+            not isinstance(search_data, dict)
+            or not isinstance(search_data.get("results"), list)
+            or any(not isinstance(player, dict) for player in search_data["results"])
+        ):
+            raise ValueError("Некорректный ответ поиска игроков")
+
+        search_results = search_data["results"]
+        if search_results:
+            result_count = len(search_results)
+            if result_count % 10 == 1 and result_count % 100 != 11:
+                result_verb, player_form = "Найден", "игрок"
+            elif result_count % 10 in (2, 3, 4) and result_count % 100 not in (12, 13, 14):
+                result_verb, player_form = "Найдено", "игрока"
+            else:
+                result_verb, player_form = "Найдено", "игроков"
+            print(Fore.LIGHTGREEN_EX + f"{result_verb} {result_count} {player_form}:")
+            for player in search_results:
+                print(
+                    Fore.WHITE
+                    + f" - Имя: {player.get('name', 'Неизвестно')}"
+                    + f" | Тег: {player.get('tag', 'Неизвестно')}"
+                    + f" | " + Fore.LIGHTYELLOW_EX + f"Кубки: {player.get('trophies', 'Неизвестно')}" + Fore.WHITE
+                    + f" | Рекорд Эло: {elo_color(player.get('highestRankedPoints', 'Неизвестно'))}{player.get('highestRankedPoints', 'Неизвестно')}" + Fore.WHITE
+                    + f" | Клуб: {player.get('clubName') or 'Нет клуба'}"
+                )
+        else:
+            print(Fore.LIGHTYELLOW_EX + "Игроки не найдены.")
+    except (requests.RequestException, ValueError) as e:
+        print(Fore.LIGHTRED_EX + f"Ошибка при поиске игроков: {e}")
+    player_tag_input = input(Fore.LIGHTGREEN_EX + "\nВведите тег: ")
 
 print(Fore.LIGHTBLACK_EX + "API requests ▷ 2 APIs...", end=" ", flush=True)
 with ThreadPoolExecutor(max_workers=4) as pool:
@@ -319,10 +413,15 @@ unofficial_brawlers_by_id: dict[int, dict] = {
 }
 
 absolute_total_wins = profile.x3vs3_victories + profile.solo_victories + profile.duo_victories
+absolute_total_SD = profile.solo_victories + profile.duo_victories
 absolute_total_brawlers = release_counts.get("releaseBrawlerCount", len(profile.brawlers))
 absolute_total_gears = release_counts.get("releaseGearCount", 0)
 
 if unofficial_data:
+    high_data = unofficial_data.get("high_data")
+    low_data  = unofficial_data.get("low_data")
+    scid1    = unofficial_data.get("scid1")
+    local_botName = unofficial_data.get("localizeBotName")
     creation_year  = unofficial_data.get("creationYear")
     played_hours   = unofficial_data.get("playedHours")
     old_prestige       = unofficial_data.get("prestige")
@@ -366,6 +465,93 @@ def fame_tier_custom(fame_points_ranges_custom):
 
 _, fame_color = fame_tier_custom(fame_points)
 
+
+def get_pve_level(pve_level):
+    if pve_level is None:
+        return "Неизвестно"
+    
+    pve_level_mapping = {
+    0: "Обычный",
+    1: "Сложный",
+    2: "Эксперт",
+    3: "Мастер",
+    4: "Безумие",
+    5: "Безумие II",
+    6: "Безумие III",
+    7: "Безумие IV",
+    8: "Безумие V",
+    9: "Безумие VI",
+    10: "Безумие VII",
+    11: "Безумие VIII",
+    12: "Безумие IX",
+    13: "Безумие X",
+    14: "Безумие XI",
+    15: "Безумие XII",
+    16: "Безумие XIII",
+    17: "Безумие XIV",
+    18: "Безумие XV",
+    19: "Безумие XVI",
+    20: "Безумие XVI",
+}
+    return pve_level_mapping.get(pve_level, "Неизвестно")
+
+def get_rank_name_legacy(rank_legacy):
+    if rank_legacy is None:
+        return "Неизвестно"
+    
+    rank_legacy_mapping = {
+    1: "Бронза I",
+    2: "Бронза II",
+    3: "Бронза III",
+    4: "Серебро I",
+    5: "Серебро II",
+    6: "Серебро III",
+    7: "Золото I",
+    8: "Золото II",
+    9: "Золото III",
+    10: "Алмаз I ",
+    11: "Алмаз II",
+    12: "Алмаз III",
+    13: "Мифик. I",
+    14: "Мифик. II",
+    15: "Мифик. III",
+    16: "Лега. I",
+    17: "Лега. II",
+    18: "Лега. III",
+    19: "Мастер",
+}
+    return rank_legacy_mapping.get(rank_legacy, "Неизвестно")
+
+def get_rank_name(rank_name):
+    if rank_name is None:
+        return "Неизвестно"
+    
+    rank_name_mapping = {
+    1: "Бронза I",
+    2: "Бронза II",
+    3: "Бронза III",
+    4: "Серебро I",
+    5: "Серебро II",
+    6: "Серебро III",
+    7: "Золото I",
+    8: "Золото II",
+    9: "Золото III",
+    10: "Алмаз I ",
+    11: "Алмаз II",
+    12: "Алмаз III",
+    13: "Мифик. I",
+    14: "Мифик. II",
+    15: "Мифик. III",
+    16: "Лега. I",
+    17: "Лега. II",
+    18: "Лега. III",
+    19: "Мастер I",
+    20: "Мастер II",
+    21: "Мастер III",
+    22: "ПРО Ранг"
+}
+    return rank_name_mapping.get(rank_name, "Неизвестно")
+
 def get_records_color(record_rank):
     if record_rank is None:
         return Fore.WHITE
@@ -392,9 +578,9 @@ def get_old_rank_color(rank):
         1: Fore.WHITE,       # Bronze I
         2: Fore.WHITE,       # Bronze II
         3: Fore.WHITE,       # Bronze III
-        4: Fore.BLUE,        # Silver I
-        5: Fore.BLUE,        # Silver II
-        6: Fore.BLUE,        # Silver III
+        4: Fore.CYAN,        # Silver I
+        5: Fore.CYAN,        # Silver II
+        6: Fore.CYAN,        # Silver III
         7: Fore.LIGHTYELLOW_EX,  # Gold I
         8: Fore.LIGHTYELLOW_EX,  # Gold II
         9: Fore.LIGHTYELLOW_EX,  # Gold III
@@ -416,17 +602,69 @@ highest_solo_league_color = get_old_rank_color(highest_solo_league)
 highest_team_league_color = get_old_rank_color(highest_team_league)
 highest_club_league_color = get_old_rank_color(highest_club_league)
 
-print(Fore.LIGHTYELLOW_EX + '----- ОСНОВНАЯ ИНФОРМАЦИЯ -----                                                     ----- ОЛД СТАТИСТИКА ----- ') 
+def get_rank_color(rankedRank):
+    if rankedRank is None:
+        return Fore.WHITE
+    
+    rank_mapping = {
+        1: Fore.WHITE,       # Bronze I
+        2: Fore.WHITE,       # Bronze II
+        3: Fore.WHITE,       # Bronze III
+        4: Fore.CYAN,        # Silver I
+        5: Fore.CYAN,        # Silver II
+        6: Fore.CYAN,        # Silver III
+        7: Fore.LIGHTYELLOW_EX,  # Gold I
+        8: Fore.LIGHTYELLOW_EX,  # Gold II
+        9: Fore.LIGHTYELLOW_EX,  # Gold III
+        10: Fore.LIGHTCYAN_EX,   # Diamond I
+        11: Fore.LIGHTCYAN_EX,   # Diamond II
+        12: Fore.LIGHTCYAN_EX,   # Diamond III
+        13: Fore.MAGENTA,         # Mythic I 
+        14: Fore.MAGENTA,         # Mythic II
+        15: Fore.MAGENTA,         # Mythic III
+        16: Fore.RED,             # Legendary I
+        17: Fore.RED,             # Legendary II
+        18: Fore.RED,             # Legendary III
+        19: Fore.GREEN,          # Master I
+        20: Fore.GREEN,          # Master II
+        21: Fore.GREEN,          # Masters III
+        22: Fore.BLACK,           # Pro
+    }
+    return rank_mapping.get(rankedRank, Fore.WHITE)
+
+#scid_display = "null" if scid1 is None else scid1
+# SCID: {scid_display},
+
+print(Style.BRIGHT + Fore.LIGHTBLACK_EX + "-----  Account ID Data -----")
+print(Fore.LIGHTBLACK_EX + f"High: {high_data}, Low: {low_data} \nBot Name: {local_botName} \nPower Play PTS: {highest_power_play_points}, Rank: {highest_power_play_rank} \n")
+
+print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + '----- ОСНОВНАЯ ИНФОРМАЦИЯ -----                                                     ----- ОЛД СТАТИСТИКА ----- ') 
+max_win_streak = unofficial_data.get("stats", {}).get("maxWinStreak")
+max_win_streak_brawler = unofficial_data.get("stats", {}).get("maxWinStreakBrawler")
+if max_win_streak is not None and isinstance(max_win_streak_brawler, dict):
+    max_win_streak_text = (
+        Fore.WHITE + " ● Макс. винстрик: " + Fore.LIGHTYELLOW_EX
+        + f"{max_win_streak_brawler.get('name', 'N/A')} - {max_win_streak}"
+    )
+else:
+    max_win_streak_text = Fore.WHITE + " ● Макс. винстрик: " + Fore.WHITE + "N/A"
+
+BSC_challange_comp = ""
+if str(profile.isQualifiedFromChampionshipChallenge) == "False":
+    BSC_challange_comp = Fore.LIGHTRED_EX + "Нет"
+else:
+    BSC_challange_comp = Fore.LIGHTGREEN_EX + "Да"
+
 stats_rows = [
     (f"{profile.name}" + Fore.CYAN + f" | " + Fore.WHITE + f"{profile.tag}", Fore.WHITE, f"● Уровень: " + Fore.CYAN + f"{profile.exp_level} (Опыт: {profile.exp_points})"),
     (f" ● Цвет ника (ARGB): {profile.name_color}" + Fore.CYAN + f" | " + Fore.WHITE + f"{translate_name_color_argb(profile.name_color)}", Fore.WHITE, f"● Время за большого бойца: " + Fore.LIGHTCYAN_EX + f"{profile.bestTimeAsBigBrawler} сек."),
-    (f" ● Сервер ID Иконки: {profile.icon.id}"  + Fore.CYAN + f" | " + Fore.WHITE + f"{translate_player_thumbnail_name(profile.icon.id)}", Fore.WHITE, f"● Время в Роборубке: " + Fore.GREEN + f"{profile.bestRoboRumbleTime} сек."),
-    (f" ● Кубки: {profile.trophies} (Рекорд: {profile.highest_trophies}" + Fore.CYAN + " / " + Fore.WHITE + f"Рекорд по системе Max Tier: {seasonHighestTrophies})", Fore.WHITE, f"● Старые 35 Ранги: " + Fore.MAGENTA + f"{legacy_ranks}"),
-    (f" ● Всего Праймов: {profile.totalPrestigeLevel}", Fore.WHITE, f"● Очки Мастерства: " + Fore.LIGHTYELLOW_EX + f"{mastery_pts:,}"),
-    (f" ● 15 Побед в испытании в этом месяце: {profile.isQualifiedFromChampionshipChallenge} (Рекорд: {challenge_wins} Побед)", Fore.WHITE, f"● Старые Престижи: " + Fore.LIGHTBLUE_EX + f"{old_prestige}"),
+    (f" ● Сервер ID Иконки: {profile.icon.id}"  + Fore.CYAN + f" | " + Fore.WHITE + f"{translate_player_thumbnail_name(profile.icon.id)}", Fore.WHITE, f"● Старые Престижи: " + Fore.CYAN + f"{old_prestige}"),
+    (f" ● Кубки: " + Fore.LIGHTYELLOW_EX + f"{profile.trophies} " + Fore.WHITE + "(Рекорд: " + Fore.LIGHTYELLOW_EX + f"{profile.highest_trophies}" + Fore.CYAN + " / " + Fore.WHITE + f"Рекорд по системе Max Tier: " + Fore.LIGHTYELLOW_EX + f"{seasonHighestTrophies}" + Fore.WHITE + ")", Fore.WHITE, f"● Старые 35-е Ранги: " + Fore.MAGENTA + f"{legacy_ranks}" + Fore.LIGHTBLACK_EX + f" [из 84]"),
+    (f" ● Всего Престижей: " + Fore.MAGENTA + f"{profile.totalPrestigeLevel}", Fore.WHITE, f"● Очки Мастерства: " + Fore.LIGHTYELLOW_EX + f"{mastery_pts:,}"  + Fore.LIGHTBLACK_EX + f" [92 Бравлера * золото III это 2,297,600]"),
+    (f" ● Рекорд побед в испытании BSC: " + Fore.LIGHTMAGENTA_EX + f"{challenge_wins} " + Fore.WHITE + f"(пройдено в этом месяце: {BSC_challange_comp}" + Fore.WHITE + ")", Fore.WHITE, f"● Высший уровень в Роборубке: " + Fore.GREEN + f"{get_pve_level(profile.bestRoboRumbleTime)}" + Fore.LIGHTBLACK_EX + f" [ID: {profile.bestRoboRumbleTime} из 20]"),
     (f" ● Год создания аккаунта: " + Fore.CYAN + f"{creation_year}", Fore.WHITE, ""),
-    (f" ● Время в катках:" + Fore.CYAN + f" {played_hours:.1f} ч.", Fore.WHITE, ""),
-    (f" ● Рекорды: Ранг:"  + record_color + f" {record_rank} | " + record_color + f"{record_pts:,} очков", Fore.WHITE, ""),
+    (f" ● Время в боях:" + Fore.CYAN + f" {played_hours:.1f} ч.", Fore.WHITE, ""),
+    (f" ● Рекорды: "  + record_color + f"Ранг {record_rank}" + Fore.WHITE +" | " + record_color + f"{record_pts:,} очков", Fore.WHITE, ""),
     (
         f" ● Куплен ли Brawl Pass: "
         + (Fore.LIGHTRED_EX if int(brawlPassbought) == -1 else Fore.LIGHTGREEN_EX)
@@ -437,13 +675,12 @@ stats_rows = [
         "",
     ),
     (f" ● Кредитов в Славе:" + fame_color + f" {fame_points:,}" + Fore.WHITE + f" (" + fame_color + f"{fame_tier_name or 'Неизвестно'}" + Fore.WHITE + f")", Fore.WHITE, ""),
-    ("", Fore.WHITE, f"● Высший уровень Босс Файта: " + Fore.LIGHTRED_EX + f"{highest_boss_fight_level}"),
-    ("", Fore.WHITE, f"● Высший уровень Рампейджа: " + Fore.LIGHTCYAN_EX + f"{highest_rampage_level}"),
-    ("", Fore.WHITE, f"● Рекорд очков Power Play: " + Fore.LIGHTYELLOW_EX + f"{highest_power_play_points}"),
-    ("", Fore.WHITE, f"● Рекорд рангa Power Play: " + Fore.LIGHTGREEN_EX + f"{highest_power_play_rank}"),
-    ("", Fore.WHITE, f"● Высшая Одиночная Лига: " + highest_solo_league_color + f"{highest_solo_league}"),
-    ("", Fore.WHITE, f"● Высшая Командная Лига: " + highest_team_league_color + f"{highest_team_league}"),
-    ("", Fore.WHITE, f"● Высшая Клубная Лига: " + highest_club_league_color + f"{highest_club_league}"),
+    (max_win_streak_text, Fore.WHITE, ""),
+    ("", Fore.WHITE, f"● Высший уровень Босс Файта: " + Fore.LIGHTRED_EX + f"{get_pve_level(highest_boss_fight_level)}" + Fore.LIGHTBLACK_EX + f" [ID: {highest_boss_fight_level} из 20]"),
+    ("", Fore.WHITE, f"● Высший уровень Разгром Суперсити: " + Fore.LIGHTCYAN_EX + f"{get_pve_level(highest_rampage_level)}" + Fore.LIGHTBLACK_EX + f" [ID: {highest_rampage_level} из 20]"),
+    ("", Fore.WHITE, f"● Высшая Одиночная Лига: " + highest_solo_league_color + f"{get_rank_name_legacy(highest_solo_league)}" + Fore.LIGHTBLACK_EX + f" [ID: {highest_solo_league} из 19]"),
+    ("", Fore.WHITE, f"● Высшая Командная Лига: " + highest_team_league_color + f"{get_rank_name_legacy(highest_team_league)}" + Fore.LIGHTBLACK_EX + f" [ID: {highest_team_league} из 19]"),
+    ("", Fore.WHITE, f"● Высшая Клубная Лига: " + highest_club_league_color + f"{get_rank_name_legacy(highest_club_league)}" + Fore.LIGHTBLACK_EX + f" [ID: {highest_club_league} из 19]"),
     
 ]
 
@@ -472,12 +709,69 @@ for row_index in range(max(len(basic_rows), len(legacy_rows))):
         print(" " * stats_column + right_text)
 
 
-print(Style.BRIGHT + Fore.BLUE + '\n----- ПОБЕДЫ В РЕЖИМАХ -----')
+print(Style.BRIGHT + Fore.BLUE + '\n\n----- ПОБЕДЫ В РЕЖИМАХ -----')
 
 print(Fore.CYAN + f" ● Победы 3 на 3: " + Fore.WHITE + f"{profile.x3vs3_victories}")
 print(Fore.LIGHTGREEN_EX + f" ● Одиночные победы: " + Fore.WHITE + f"{profile.solo_victories}")
 print(Fore.LIGHTGREEN_EX + f" ● Дуо ШД победы: " + Fore.WHITE + f"{profile.duo_victories}")
-print(Fore.MAGENTA + f" ● Всего побед: " + Fore.WHITE + f"{absolute_total_wins} [ШД + ТРИO]")
+print(Fore.LIGHTGREEN_EX + f" ● ШД Победы целиком: " + Fore.WHITE + f"{absolute_total_SD}")
+print(Fore.MAGENTA + f" ● Всего побед: " + Fore.WHITE + f"{absolute_total_wins}" + Fore.LIGHTBLACK_EX + f" [ШД + ТРИO]")
+
+print(Style.BRIGHT + Fore.LIGHTCYAN_EX + '\n\n----- РАНГОВЫЙ БОЙ -----')
+
+ranked_data = unofficial_data.get("ranked", {})
+if not isinstance(ranked_data, dict):
+    ranked_data = {}
+
+current_rank = ranked_data.get("currentRank")
+current_rank_color = get_rank_color(current_rank)
+season_highest_rank = ranked_data.get("seasonHighestRank")
+alltime_rank = ranked_data.get("highestRank")
+alltime_rank_color = get_rank_color(alltime_rank)
+
+print(
+    f" ● [СЕЗОН: {ranked_data.get('seasonId', 'N/A')}] ТЕКУЩИЙ СЕЗОН: "
+    f"Ранг: {current_rank_color}{current_rank_color}"
+    f"{ranked_data.get('currentRankName', 'N/A')}{Style.RESET_ALL} - {current_rank_color}"
+    f"{ranked_data.get('currentElo', 'N/A')} Эло"
+    + Fore.LIGHTBLACK_EX
+    + f" [ID: {current_rank if current_rank is not None else 'N/A'}]"
+    + Fore.LIGHTWHITE_EX
+    + f" [РЕКОРД ЗА СЕЗОН: {current_rank_color}{ranked_data.get('seasonHighestRankName', 'N/A')} Эло"
+    + f"{Style.RESET_ALL} - {current_rank_color}{ranked_data.get('seasonHighestElo', 'N/A')}"
+    + Fore.LIGHTBLACK_EX
+    + f" [ID: {season_highest_rank if season_highest_rank is not None else 'N/A'}]"
+    + Fore.LIGHTWHITE_EX
+    + Fore.WHITE
+    + "]"
+)
+print(
+    f" ● РЕКОРД ЗА ВСЕ ВРЕМЯ: Ранг: {alltime_rank_color}"
+    f"{ranked_data.get('highestRankName', 'N/A')}{Style.RESET_ALL} - "
+    f"{alltime_rank_color}{ranked_data.get('highestElo', 'N/A')} Эло"
+    + Fore.LIGHTBLACK_EX
+    + f" [ID: {alltime_rank if alltime_rank is not None else 'N/A'}]"
+    + Fore.LIGHTWHITE_EX
+)
+
+print(Style.BRIGHT + Fore.CYAN + '\n\n----- ПРЕСТИЖИ -----')
+
+prestige_counts = {1: 0, 2: 0, 3: 0}
+for brawler in unofficial_data.get("brawlers", []):
+    if not isinstance(brawler, dict):
+        continue
+    prestige_level = brawler.get("prestigeLevel")
+    if isinstance(prestige_level, int) and not isinstance(prestige_level, bool) and prestige_level > 0:
+        prestige_counts[prestige_level] = prestige_counts.get(prestige_level, 0) + 1
+
+print(Fore.MAGENTA + f" ● 1-ые Престижи: " + Fore.WHITE + f"{prestige_counts[1]}")
+print(Fore.LIGHTRED_EX + f" ● 2-ые Престижи: " + Fore.WHITE + f"{prestige_counts[2]}")
+print(Fore.LIGHTYELLOW_EX + f" ● 3-ие Престижи: " + Fore.WHITE + f"{prestige_counts[3]}")
+for prestige_level in sorted(level for level in prestige_counts if level >= 4):
+    print(Fore.LIGHTYELLOW_EX + f" ● {prestige_level}-ые Престижи: " + Fore.WHITE + f"{prestige_counts[prestige_level]}")
+
+
+print(Style.BRIGHT + Fore.GREEN + f"\n\n----- АКТИВНОСТЬ -----")
 
 try:
     last_battle_logs = client.get_battle_logs(player_tag_input)
@@ -501,23 +795,23 @@ try:
             days    = total_minutes // 1440
             hours   = (total_minutes % 1440) // 60
             ago_str = f"{days} д. {hours} ч. назад"
-        print(Fore.LIGHTGREEN_EX + f"\n ● Последняя катка: " + Fore.WHITE + f"{ago_str}  ({last_battle_dt.strftime('%Y-%m-%d %H:%M')} GMT{gmt_offset:+})")
+        print(Fore.LIGHTGREEN_EX + f" ● Последняя катка: " + Fore.WHITE + f"{ago_str}  ({last_battle_dt.strftime('%Y-%m-%d %H:%M')} GMT{gmt_offset:+})")
     else:
-        print("\n ● Последняя катка: нет данных")
+        print(" ● Последняя катка: нет данных")
 except Exception:
-    print("\n ● Последняя катка: нет данных")
+    print(" ● Последняя катка: нет данных")
 
 online_status = online_data.get("online")
-print(Fore.LIGHTGREEN_EX + f"\n ● Онлайн: " + Fore.WHITE + (str(online_status) if isinstance(online_status, bool) else "нет данных"))
+print(Fore.LIGHTGREEN_EX + f" ● Онлайн: " + Fore.WHITE + (str(online_status) if isinstance(online_status, bool) else "нет данных"))
 if online_status is True:
-    print(Fore.LIGHTGREEN_EX + "   Выбранный режим: " + Fore.WHITE + str(online_data.get("modeName", "Неизвестно")))
-    print(Fore.LIGHTGREEN_EX + "   Карта: " + Fore.WHITE + str(online_data.get("mapName", "Неизвестно")))
+    print(Fore.LIGHTGREEN_EX + "    - Выбранный режим: " + Fore.WHITE + str(online_data.get("modeName", "Неизвестно")))
+    print(Fore.LIGHTGREEN_EX + "    - Карта: " + Fore.WHITE + str(online_data.get("mapName", "Неизвестно")))
 elif online_status is False:
-    print(Fore.LIGHTGREEN_EX + "   Выбранный режим: " + Fore.WHITE + "-")
-    print(Fore.LIGHTGREEN_EX + "   Карта: " + Fore.WHITE + "-")
+    print(Fore.LIGHTGREEN_EX + "    - Выбранный режим: " + Fore.WHITE + "-")
+    print(Fore.LIGHTGREEN_EX + "    - Карта: " + Fore.WHITE + "-")
 else:
-    print(Fore.LIGHTGREEN_EX + "   Выбранный режим: " + Fore.WHITE + "нет данных")
-    print(Fore.LIGHTGREEN_EX + "   Карта: " + Fore.WHITE + "нет данных")
+    print(Fore.LIGHTGREEN_EX + "    - Выбранный режим: " + Fore.WHITE + "нет данных")
+    print(Fore.LIGHTGREEN_EX + "    - Карта: " + Fore.WHITE + "нет данных")
 
 
 boss_speedruns = getattr(profile, "best_boss_fight_speedrun_times", []) or []
@@ -530,133 +824,186 @@ if boss_speedruns:
     boss_event_id = boss_event.get("id", "N/A")
     boss_mode_id = boss_event.get("mode_id", "N/A")
     print(
-        Fore.LIGHTGREEN_EX + f"\n ● СПИДРАНЫ БОССОВ:" + Fore.CYAN + f" {boss_time} секунд "
+        Fore.LIGHTCYAN_EX + f"\n ● СПИДРАНЫ БОССОВ:" + Fore.CYAN + f" {boss_time} секунд "
         + Fore.WHITE + f"| {boss_difficulty}" + Fore.LIGHTBLACK_EX + f" [ID: {boss_difficulty_level}] \n"
         + Fore.WHITE + f"   Ивент ID: {boss_event_id} & Режим ID: {boss_mode_id}"
     )
 else:
-    print(Fore.LIGHTGREEN_EX + f"\n ● СПИДРАНЫ БОССОВ:" + Fore.WHITE + f" В данный момент нет активных боссов")
+    print(Fore.LIGHTCYAN_EX + f"\n ● СПИДРАНЫ БОССОВ:" + Fore.WHITE + f" В данный момент нет активных боссов")
 
-max_win_streak = unofficial_data.get("stats", {}).get("maxWinStreak")
-max_win_streak_brawler = unofficial_data.get("stats", {}).get("maxWinStreakBrawler")
-if max_win_streak is not None and isinstance(max_win_streak_brawler, dict):
-    max_win_streak_brawler_name = max_win_streak_brawler.get("name", "N/A")
-    print(Fore.LIGHTYELLOW_EX + f"\n ● Макс. винстрик: {max_win_streak_brawler_name} - {max_win_streak}\n")
-else:
-    print(Fore.LIGHTYELLOW_EX + "\n ● Макс. винстрик: N/A\n")
+def fetch_skin_counts(tag: str, lang: str = "ru") -> dict:
+    known_rarities = (
+        "РЕДКИЕ СКИНЫ",
+        "СВЕРХРЕДКИЕ СКИНЫ",
+        "ЭПИЧЕСКИЕ СКИНЫ",
+        "МИФИЧЕСКИЕ СКИНЫ",
+        "ЛЕГЕНДАРНЫЕ СКИНЫ",
+        "ГИПЕРЗАРЯДНЫЕ СКИНЫ",
+    )
+    counts = {rarity: 0 for rarity in known_rarities}
+    counts.update({
+        "СКИНЫ БЕЗ РЕДКОСТИ": 0,
+        "УНИКАЛЬНЫЕ СКИНЫ": 0,
+        "ДРУГИЕ РЕДКОСТИ": 0,
+        "ВСЕГО СКИНОВ В ИГРЕ": 0,
+    })
+    theme_counts = {
+        57000013: "ЗОЛОТЫЕ СКИНЫ",
+        57000012: "СЕРЕБРЯНЫЕ СКИНЫ",
+        57000110: "PRO PASS СКИНЫ",
+    }
+    counts.update({category: 0 for category in theme_counts.values()})
+
+    clean = tag.lstrip("#").upper()
+
+    try:
+        resp = requests.get(
+            f"{UNOFFICIAL_BASE}/skins/{clean}?lang={lang}",
+            timeout=10
+        )
+    except requests.RequestException as e:
+        print(Fore.LIGHTBLACK_EX + f"[BSInfoX API] Ошибка запроса скинов: {e}")
+        return counts
+
+    if resp.status_code != 200:
+        print(Fore.LIGHTBLACK_EX + f"[BSInfoX API] Статус {resp.status_code} для скинов {clean}")
+        return counts
+
+    try:
+        data = resp.json()
+
+        for brawler in data.get("brawlers", []):
+            owned_skins = brawler.get("owned") or []
+            not_owned_skins = brawler.get("notOwned") or []
+            counts["ВСЕГО СКИНОВ В ИГРЕ"] += len(owned_skins) + len(not_owned_skins)
+
+            for skin in owned_skins:
+                rarity = str(skin.get("rarity") or "").strip().upper()
+
+                if not rarity:
+                    counts["СКИНЫ БЕЗ РЕДКОСТИ"] += 1
+                elif rarity in known_rarities:
+                    counts[rarity] += 1
+                elif rarity == "УНИКАЛЬНЫЕ СКИНЫ":
+                    counts["УНИКАЛЬНЫЕ СКИНЫ"] += 1
+                else:
+                    counts["ДРУГИЕ РЕДКОСТИ"] += 1
+
+                theme_ids = skin.get("themeId") or []
+                if not isinstance(theme_ids, (list, tuple, set)):
+                    theme_ids = [theme_ids]
+                for theme_id, category in theme_counts.items():
+                    if theme_id in theme_ids:
+                        counts[category] += 1
+
+    except (ValueError, AttributeError, TypeError):
+        print(Fore.LIGHTBLACK_EX + "[BSInfoX API] Некорректный ответ для скинов")
+
+    return counts
+
+skin_counts = fetch_skin_counts(player_tag_input)
+absolute_total_skins = skin_counts["ВСЕГО СКИНОВ В ИГРЕ"]
+absolute_total_skins_owned = sum(
+    skin_counts[category]
+    for category in (
+        "РЕДКИЕ СКИНЫ",
+        "СВЕРХРЕДКИЕ СКИНЫ",
+        "ЭПИЧЕСКИЕ СКИНЫ",
+        "МИФИЧЕСКИЕ СКИНЫ",
+        "ЛЕГЕНДАРНЫЕ СКИНЫ",
+        "ГИПЕРЗАРЯДНЫЕ СКИНЫ",
+        "СКИНЫ БЕЗ РЕДКОСТИ",
+        "УНИКАЛЬНЫЕ СКИНЫ",
+        "ДРУГИЕ РЕДКОСТИ",
+    )
+)
+
+print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + "\n\n----- СКИНЫ -----")
+print("1. " + Style.BRIGHT + Fore.LIGHTGREEN_EX + f"Редкие Скины: " + Fore.LIGHTWHITE_EX + f"{skin_counts["РЕДКИЕ СКИНЫ"]}" + Style.NORMAL + Fore.LIGHTWHITE_EX + f"                   2. " + Style.BRIGHT + Fore.LIGHTBLUE_EX + f"Cверхредкие Скины:" + Fore.LIGHTWHITE_EX + f" {skin_counts["СВЕРХРЕДКИЕ СКИНЫ"]}")
+print("3. " + Style.BRIGHT + Fore.MAGENTA + f"Эпические Скины: " + Fore.LIGHTWHITE_EX + f"{skin_counts["ЭПИЧЕСКИЕ СКИНЫ"]}" + Style.NORMAL + Fore.LIGHTWHITE_EX + f"                4. " + Style.BRIGHT + Fore.RED + f"Мифические Скины: " + Fore.LIGHTWHITE_EX + f"{skin_counts["МИФИЧЕСКИЕ СКИНЫ"]}")
+print("5. " + Style.BRIGHT + Fore.YELLOW + f"Легендарные Скины: " + Fore.LIGHTWHITE_EX + f"{skin_counts["ЛЕГЕНДАРНЫЕ СКИНЫ"]}" + Style.NORMAL + Fore.LIGHTWHITE_EX + f"               6. " + Style.BRIGHT + Fore.MAGENTA + f"Гиперзаряд Скины: " + Fore.LIGHTWHITE_EX + f"{skin_counts["ГИПЕРЗАРЯДНЫЕ СКИНЫ"]}")
+print("7. " + Style.BRIGHT + Fore.YELLOW + f"Золотые Cкины: " + Fore.LIGHTWHITE_EX + f"{skin_counts["ЗОЛОТЫЕ СКИНЫ"]}" + Style.NORMAL +  Fore.LIGHTWHITE_EX + f"                    8. " + Style.BRIGHT + Fore.CYAN + f"Серебряные скины: " + Fore.LIGHTWHITE_EX + f"{skin_counts["СЕРЕБРЯНЫЕ СКИНЫ"]}")
+print("9. " + Style.BRIGHT + Fore.GREEN + f"PRO Pass Cкины: " + Fore.LIGHTWHITE_EX + f"{skin_counts["PRO PASS СКИНЫ"]}")
+
+
+print(Fore.LIGHTWHITE_EX + f"\n10. " + Style.BRIGHT + Fore.LIGHTWHITE_EX + f"Скины без редкости: " + Style.BRIGHT + Fore.LIGHTWHITE_EX + f"{skin_counts["СКИНЫ БЕЗ РЕДКОСТИ"]}")
+print(Fore.LIGHTWHITE_EX + f"11. " + Style.BRIGHT + Fore.LIGHTWHITE_EX + "Уникальные скины (Pro Pass + за монеты): "  + Style.BRIGHT + Fore.LIGHTWHITE_EX + f"{skin_counts["УНИКАЛЬНЫЕ СКИНЫ"]}")
+print(Fore.LIGHTWHITE_EX + f"12. " + Style.BRIGHT + Fore.LIGHTWHITE_EX + "Другие редкости: " + Fore.LIGHTWHITE_EX + Style.BRIGHT + f"{skin_counts["ДРУГИЕ РЕДКОСТИ"]}")
+
+print(Fore.CYAN + f"\n ● Всего Скинов: {absolute_total_skins_owned}" + Fore.LIGHTWHITE_EX + " ИЗ " + Fore.CYAN + f"{absolute_total_skins}")
+
 
 def build_battle_card_display_items(battle_card):
     if not battle_card:
         return []
 
     display_fields = [
-        ("Иконка 1", ("firstIconId", "firstIconID"), lambda value: f"{value} | {translate_player_thumbnail_name(value)}"),
-        ("Иконка 2", ("secondIconId", "secondIconID"), lambda value: f"{value} | {translate_player_thumbnail_name(value)}"),
-        ("Пин", ("emoteId", "emojiID"), lambda value: f"{value} | {translate_bc_pin_id(value)}"),
-        ("Рамка", ("frameId", "frameID"), lambda value: f"{value} | {translate_bc_frame(value)}"),
-        ("Звезды БК (без центральной)", ("frameProgress",  "milestone"), lambda value: value),
+        ("Иконка 1", ("firstIconId", "firstIconID"), translate_player_thumbnail_name),
+        ("Иконка 2", ("secondIconId", "secondIconID"), translate_player_thumbnail_name),
+        ("Пин", ("emoteId", "emojiID"), translate_bc_pin_id),
+        ("Рамка", ("frameId", "frameID"), translate_bc_frame),
+        ("Звезды БК (без центральной)", ("frameProgress", "milestone"), None),
     ]
 
     items = []
-    for label, keys, formatter in display_fields:
+    for label, keys, translator in display_fields:
         value = next((battle_card.get(key) for key in keys if battle_card.get(key) is not None), None)
         if value is None:
             continue
-        items.append((label, formatter(value)))
-    return items
+        display_name = translator(value) if translator else value
+        items.append((label, display_name, value if translator else None))
+
+    id_items = [
+        (label, display_name, value)
+        for label, display_name, value in items
+        if value is not None
+    ]
+    if not id_items:
+        return [(label, display_name) for label, display_name, _ in items]
+
+    id_column = max(
+        len(ansi_escape.sub("", f"   - {label}: {display_name}"))
+        for label, display_name, _ in id_items
+    )
+    return [
+        (
+            label,
+            display_name
+            if value is None
+            else display_name
+            + " " * (id_column - len(ansi_escape.sub("", f"   - {label}: {display_name}")) + 1)
+            + Fore.LIGHTBLACK_EX
+            + f"[ID: {value}]",
+        )
+        for label, display_name, value in items
+    ]
 
 
 bc = unofficial_data.get("battleCard", {})
 if bc:
-    print(Fore.LIGHTBLUE_EX + Style.BRIGHT + " ● Боевая Карта:")
+    print(Fore.LIGHTBLUE_EX + Style.BRIGHT + "\n\n ● Боевая Карта:")
     for label, value in build_battle_card_display_items(bc):
         print(Fore.LIGHTBLUE_EX + f"   - {label}: " + Fore.WHITE + f"{value}")
 
     title_name, title_gradient = translate_title_id(title_id)
     if title_gradient == "PlayerTitleGold":
-        print(Fore.LIGHTBLUE_EX + f"   - ID Титула: " + Fore.WHITE + f"{title_id} |" + Fore.YELLOW + f" {title_name}" + Fore.WHITE + " | " + Fore.YELLOW + f"{title_gradient}")
+        print(Fore.LIGHTBLUE_EX + f"   - Титул: " + Fore.WHITE + f"{title_name} |" + Fore.YELLOW + f" ID: {title_id}" + Fore.WHITE + " | " + Fore.YELLOW + f"Титул за П1" + Fore.LIGHTBLACK_EX + f" [{title_gradient}]")
     elif title_gradient == "Plus":
-        print(Fore.LIGHTBLUE_EX + f"   - ID Титула: " + Fore.WHITE + f"{title_id} |" + Fore.CYAN + f" {title_name} " + Fore.WHITE + " | " + Fore.CYAN + f"{title_gradient}")
+        print(Fore.LIGHTBLUE_EX + f"   - Титул: " + Fore.WHITE + f"{title_name} |" + Fore.CYAN + f" {title_id} " + Fore.WHITE + " | " + Fore.CYAN + f"Brawl Pass {title_gradient}")
     elif title_gradient == "TitlePrestige":
-        print(Fore.LIGHTBLUE_EX + f"   - ID Титула: " + Fore.WHITE + f"{title_id} |" + Fore.MAGENTA + f" {title_name}" + Fore.WHITE + " | " + Fore.MAGENTA + f"{title_gradient}")
+        print(Fore.LIGHTBLUE_EX + f"   - Титул: " + Fore.WHITE + f"{title_name} |" + Fore.MAGENTA + f" {title_id}" + Fore.WHITE + " | " + Fore.MAGENTA + f"Титул за П3" + Fore.LIGHTBLACK_EX + f" [{title_gradient}]")
 
     fav_brawler_name, fav_brawler_grad = translate_fav_brawler_id(fav_brawler)
     fav_brawler_skin_name, fav_brawler_skin_id = translate_fav_brawler_skin_id(fav_brawler)
     pin_name = translate_bc_pin_id(bc.get("emojiID"))
-    print(Fore.LIGHTBLUE_EX + f"   - ID Любимого Бойца: " + Fore.WHITE + f"{fav_brawler} | " + Fore.LIGHTCYAN_EX + f"{fav_brawler_name} " + Fore.WHITE + f"| "  + Fore.LIGHTCYAN_EX + f"Скин: {fav_brawler_skin_name} [{fav_brawler_skin_id}]")
+    print(Fore.LIGHTBLUE_EX + f"   - Любимый Боец: " + Fore.WHITE + f"{fav_brawler_name} | " + Fore.LIGHTCYAN_EX + f"Скин: {fav_brawler_skin_name}" + Fore.LIGHTBLACK_EX + f" [B.ID: {fav_brawler}, S.ID: {fav_brawler_skin_id}]")
 else:
     print(Fore.LIGHTBLACK_EX + " (Не удалось получить данные от BSInfoX API)\n")
 
-def get_rank_color(rankedRank):
-    if rankedRank is None:
-        return Fore.WHITE
-    
-    rank_mapping = {
-        1: Fore.WHITE,       # Bronze I
-        2: Fore.WHITE,       # Bronze II
-        3: Fore.WHITE,       # Bronze III
-        4: Fore.BLUE,        # Silver I
-        5: Fore.BLUE,        # Silver II
-        6: Fore.BLUE,        # Silver III
-        7: Fore.LIGHTYELLOW_EX,  # Gold I
-        8: Fore.LIGHTYELLOW_EX,  # Gold II
-        9: Fore.LIGHTYELLOW_EX,  # Gold III
-        10: Fore.LIGHTCYAN_EX,   # Diamond I
-        11: Fore.LIGHTCYAN_EX,   # Diamond II
-        12: Fore.LIGHTCYAN_EX,   # Diamond III
-        13: Fore.MAGENTA,         # Mythic I 
-        14: Fore.MAGENTA,         # Mythic II
-        15: Fore.MAGENTA,         # Mythic III
-        16: Fore.RED,             # Legendary I
-        17: Fore.RED,             # Legendary II
-        18: Fore.RED,             # Legendary III
-        19: Fore.GREEN,          # Master I
-        20: Fore.GREEN,          # Master II
-        21: Fore.GREEN,          # Masters III
-        22: Fore.BLACK,           # Pro
-    }
-    return rank_mapping.get(rankedRank, Fore.WHITE)
-
-
-print(Style.BRIGHT + Fore.LIGHTCYAN_EX + '\n----- РАНГОВЫЙ БОЙ -----')
-
-ranked_data = unofficial_data.get("ranked", {})
-if not isinstance(ranked_data, dict):
-    ranked_data = {}
-
-current_rank = ranked_data.get("currentRank")
-current_rank_color = get_rank_color(current_rank)
-season_highest_rank = ranked_data.get("seasonHighestRank")
-alltime_rank = ranked_data.get("highestRank")
-alltime_rank_color = get_rank_color(alltime_rank)
-
-print(
-    f" ● [СЕЗОН: {ranked_data.get('seasonId', 'N/A')}] ТЕКУЩИЙ СЕЗОН: "
-    f"Ранг: {current_rank_color}{current_rank} - {current_rank_color}"
-    f"{ranked_data.get('currentRankName', 'N/A')} - {current_rank_color}"
-    f"{ranked_data.get('currentElo', 'N/A')} Эло"
-    + Fore.LIGHTWHITE_EX
-    + f" [РЕКОРД ЗА СЕЗОН: {current_rank_color}{ranked_data.get('seasonHighestElo', 'N/A')} Эло"
-    + f" | {ranked_data.get('seasonHighestRankName', 'N/A')}"
-    + Fore.LIGHTBLACK_EX
-    + f" [ID: {season_highest_rank if season_highest_rank is not None else 'N/A'}]"
-    + Fore.LIGHTWHITE_EX
-    + Fore.WHITE
-    + "]"
-)
-print(
-    f" ● РЕКОРД ЗА ВСЕ ВРЕМЯ: Ранг: {alltime_rank_color}"
-    f"{ranked_data.get('highestRankName', 'N/A')}{Style.RESET_ALL} - "
-    f"{alltime_rank_color}{ranked_data.get('highestElo', 'N/A')} Эло"
-    + Fore.LIGHTBLACK_EX
-    + f" [ID: {alltime_rank if alltime_rank is not None else 'N/A'}]"
-    + Fore.LIGHTWHITE_EX
-)
 
 
 
-
-print(Style.BRIGHT + Fore.MAGENTA + "\n------ КЛУБ ------")
+print(Style.BRIGHT + Fore.MAGENTA + "\n\n------ КЛУБ ------")
 if profile.club:
     club = client.get_club(profile.club.tag)
 
@@ -669,17 +1016,21 @@ if profile.club:
         club_type = "По приглашению"
     elif club_type == "closed":
         club_type = "Закрытый"
-    
+
     print(f"{club.name} | {club.tag}\n")
+    
     print(" ● Тип:" + Fore.MAGENTA + f" {club_type}")
     print(" ● Кубки: " + Fore.LIGHTYELLOW_EX + f"{club.trophies}" + Fore.LIGHTBLACK_EX + f" (Треб. для входа: {club.required_trophies})")
     print(" ● Участники: " + Fore.GREEN + f"{len(club.members)}/30")
     print(f" ● Описание: {club.description}")
     print(" ● ID иконки:" + Fore.BLUE + f" {club.badge_id}")
-    print(" ● Фемели Френдли клуб: " + Fore.GREEN + f"{club.isFamilyFriendly}")
+    print(" ● Семейный клуб: " + Fore.GREEN + f"{club.isFamilyFriendly}")
     unofficial_club = unofficial_data.get("club", {})
     if not isinstance(unofficial_club, dict):
         unofficial_club = {}
+    club_id = unofficial_club.get("id", {})
+    if not isinstance(club_id, dict):
+        club_id = {}
     country_code = unofficial_club.get("countryCode") or getattr(club, "country_code", getattr(club, "countryCode", None))
     mega_pig = unofficial_club.get("megaPig") or getattr(club, "megaPig", getattr(club, "mega_pig", None))
     print(" ● Код страны: " + Fore.LIGHTCYAN_EX + f"{country_code or 'N/A'}")
@@ -700,7 +1051,7 @@ if profile.club:
         )
     else:
         print(Fore.LIGHTMAGENTA_EX + " ● Mega Pig: N/A")
-    
+    print(Fore.LIGHTBLACK_EX + f" ● High: {club_id.get('high')}, Low: {club_id.get('low')}\n")
     def sort_members(member):
         return member.trophies
     
@@ -711,23 +1062,6 @@ if profile.club:
     print("\n--- Все Участники ---")
     print(Fore.LIGHTBLACK_EX + f"(Загружаем ранговые данные для {len(members_sorted)} участников, подождите...)\n")
 
-def elo_color(elo):
-    if not isinstance(elo, (int, float)):
-        return Fore.WHITE
-    ranges = [
-        (1499,  Fore.WHITE),
-        (2999,  Fore.LIGHTYELLOW_EX),
-        (4499,  Fore.LIGHTCYAN_EX),
-        (5999,  Fore.MAGENTA),
-        (8249,  Fore.RED),
-        (11249,  Fore.GREEN),
-        (11250, Fore.BLACK),
-        (50000, Fore.BLACK),
-    ]
-    for threshold, color in ranges:
-        if elo <= threshold:
-            return color
-    return Fore.WHITE
 
 for i, member in enumerate(members_sorted, 1):
     role = role_translation.get(member.role, member.role)
@@ -752,7 +1086,7 @@ for i, member in enumerate(members_sorted, 1):
         + Fore.WHITE          + f"  |  "
         + Fore.LIGHTBLUE_EX   + f"Ранговое Эло: "
         + current_color       + f"{ranked_elo}"
-        + Fore.WHITE   + f"  |  Рекорд Эло" + Fore.LIGHTBLUE_EX + f" (все время): "
+        + Fore.WHITE   + f"  |  Рекорд Эло" + Fore.LIGHTBLUE_EX + f" (рекорд): "
         + alltime_color       + f"{all_time_ranked_elo}"
     )
 
@@ -900,7 +1234,7 @@ elif show_progress:
 def ability_game_state(gadgetCount, starPowerCount, hyperChargeCount, gearCount, buffieCount, lang: str = settings['apiLangGlobal']) -> tuple:
     
 
-    print(Style.BRIGHT + Fore.LIGHTMAGENTA_EX + f"\n--- ПРОГРЕСС ПРОКАЧКИ ---")
+    print(Style.BRIGHT + Fore.LIGHTMAGENTA_EX + f"\n\n----- ПРОГРЕСС ПРОКАЧКИ -----")
     print(f"Всего бойцов: {len(brawlers)} ИЗ {absolute_total_brawlers}")
     print(Fore.YELLOW + f" ● Максимально прокачанных бойцов: {maxed_brawlers}/{absolute_total_brawlers}")
     print(Fore.GREEN + f" ● Всего гаджетов: {total_gadgets}/{release_counts['releaseGadgetCount']}")
@@ -966,8 +1300,8 @@ if show_progress and release_counts:
 
 def print_brawlers(brawlers_list):
     for i, brawler in enumerate(brawlers_list, 1):
-        gear_names = ", ".join(g.get('name', str(g)) for g in brawler.gears) if hasattr(brawler, 'gears') else "Нету"
-        hyper_names = ", ".join(h.get('name', str(h)) for h in brawler.hyperCharges) if hasattr(brawler, 'hyperCharges') else "Нету"
+        gear_names = ", ".join(g.get('name', str(g)) for g in brawler.gears) if hasattr(brawler, 'gears') else "Нет"
+        hyper_names = ", ".join(h.get('name', str(h)) for h in brawler.hyperCharges) if hasattr(brawler, 'hyperCharges') else "Нет"
 
         if isinstance(brawler.skin, dict):
             skin_name = brawler.skin.get('name', str(brawler.skin))
@@ -977,7 +1311,7 @@ def print_brawlers(brawlers_list):
         buffies_formatted = " | ".join(f"{key}: {value}" for key, value in brawler.buffies.items()) if isinstance(brawler.buffies, dict) else str(brawler.buffies)
 
         if buffies_formatted == "gadget: False | star_power: False | hyper_charge: False":
-            buffies_formatted = "Нету"
+            buffies_formatted = "Нет"
 
         unoff_brawler = unofficial_brawlers_by_id.get(brawler.id, {})
         mastery_pts   = unoff_brawler.get("mastery")
@@ -989,8 +1323,8 @@ def print_brawlers(brawlers_list):
             + Fore.MAGENTA + f" | " + Fore.MAGENTA + f"Уровень силы {brawler.power}"
             + Fore.WHITE + f" | Сервер ID: {brawler.id}\n"
             + Fore.GREEN + f"  Гаджеты: {len(brawler.gadgets)}/2"
-            + Fore.WHITE + f" | " + Fore.YELLOW + f"Старки: {len(brawler.star_powers)}/2"
-            + Fore.WHITE + f" | " + Fore.CYAN + f"Гирсы: {len(brawler.gears)} | {gear_names}\n"
+            + Fore.WHITE + f" | " + Fore.YELLOW + f"Звёздные силы: {len(brawler.star_powers)}/2"
+            + Fore.WHITE + f" | " + Fore.CYAN + f"Снаряжения: {len(brawler.gears)} | {gear_names}\n"
             + Fore.MAGENTA + Style.BRIGHT + f"  Гиперзаряд: {hyper_names}"
             + Fore.WHITE + f" | " + Fore.CYAN + f"Баффи: {buffies_formatted}\n"
             + Fore.LIGHTRED_EX + f"  Текущий винстрик: {brawler.currentWinStreak}"
@@ -1061,7 +1395,7 @@ confirm_battle_log = settings["always_show_battleLog_playerStats"].strip().lower
     Fore.LIGHTGREEN_EX + "\nПоказать логи боёв? " + Fore.WHITE + "(" + Fore.GREEN + "Y" + Fore.WHITE + "/" + Fore.RED + "n" + Fore.WHITE + "): " + Style.RESET_ALL
 )
 if confirm_battle_log:
-    print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + "\n--- ЛОГИ БОЁВ ---\n")
+    print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + "\n----- ЛОГИ БОЁВ -----\n")
     battles = client.get_battle_logs(player_tag_input)
 
     absolute_total_victoriesBTLOG = 0
@@ -1082,7 +1416,7 @@ if confirm_battle_log:
             team_signatures.append(tuple(sorted(tags)))
         return tuple(sorted(team_signatures))
 
-    def print_battle_player(player, show_banned_brawler):
+    def print_battle_player(player, is_ranked, show_stats):
         p_tag = getattr(player, "tag", "N/A")
         p_name = getattr(player, "name", "N/A")
         p_brawler = getattr(player, "brawler", None)
@@ -1091,33 +1425,40 @@ if confirm_battle_log:
             pb_name = getattr(p_brawler, "name", "N/A")
             pb_power = getattr(p_brawler, "power", "N/A")
             pb_trophies = getattr(p_brawler, "trophies", "N/A")
+            if is_ranked:
+                pb_trophy_color = get_rank_color(pb_trophies)
+                pb_trophy_text = f"Ранг: {get_rank_name(pb_trophies)}"
+            else:
+                pb_trophy_color = Fore.LIGHTYELLOW_EX
+                pb_trophy_text = f"🏆{pb_trophies}"
             print(Fore.CYAN + f"  →  {pb_name}"
                   + Fore.YELLOW + f"  Ур.{pb_power}"
-                  + Fore.LIGHTYELLOW_EX + f"  🏆{pb_trophies}")
+                  + pb_trophy_color + f"  {pb_trophy_text}")
         else:
             print()
 
-        stats = getattr(player, "stats", None)
-        stat_labels = {
-            "kills": "Киллы",
-            "deaths": "Смерти",
-            "damage_dealt": "Урон",
-            "healing": "Хил",
-            "damage_taken": "Получено урона",
-        }
-        stat_parts = []
-        if stats:
-            for stat_name, stat_value in stats.items():
-                if stat_name == "mode_stat":
-                    mode_stat_type = getattr(stat_value, "type", "modeStat")
-                    mode_stat_value = getattr(stat_value, "value", "N/A")
-                    stat_parts.append(f"{mode_stat_type}: {mode_stat_value}")
-                else:
-                    stat_parts.append(f"{stat_labels.get(stat_name, stat_name)}: {stat_value}")
-        print(Fore.LIGHTBLACK_EX + "│      Статистика: "
-              + (" | ".join(stat_parts) if stat_parts else "нет данных"))
+        if show_stats:
+            stats = getattr(player, "stats", None)
+            stat_labels = {
+                "kills": "Киллы",
+                "deaths": "Смерти",
+                "damage_dealt": "Урон",
+                "healing": "Хил",
+                "damage_taken": "Получено урона",
+            }
+            stat_parts = []
+            if stats:
+                for stat_name, stat_value in stats.items():
+                    if stat_name == "mode_stat":
+                        mode_stat_type = getattr(stat_value, "type", "modeStat")
+                        mode_stat_value = getattr(stat_value, "value", "N/A")
+                        stat_parts.append(f"{mode_stat_type}: {mode_stat_value}")
+                    else:
+                        stat_parts.append(f"{stat_labels.get(stat_name, stat_name)}: {stat_value}")
+            print(Fore.LIGHTBLACK_EX + "│      Статистика: "
+                  + (" | ".join(stat_parts) if stat_parts else "нет данных"))
 
-        if show_banned_brawler:
+        if is_ranked:
             banned_brawler = getattr(player, "banned_brawler", None)
             banned_name = getattr(banned_brawler, "name", None) if banned_brawler else None
             print(Fore.LIGHTRED_EX + f"│      Бан: {banned_name or 'нет данных'}")
@@ -1145,7 +1486,7 @@ if confirm_battle_log:
             first_number = group_entries[0][0]
             last_number = group_entries[-1][0]
             print(Style.BRIGHT + Fore.LIGHTYELLOW_EX
-                  + f"┌─── РАНГЕД-СЕРИЯ #{first_number}–#{last_number} ({len(group_entries)} игр) "
+                  + f"┌─── РАНКЕД #{first_number}–#{last_number} ({len(group_entries)} игр) "
                   + "─" * 25)
 
         for i, entry in group_entries:
@@ -1171,31 +1512,53 @@ if confirm_battle_log:
             b_mode = getattr(battle, "mode", "N/A")
             b_type = getattr(battle, "type", "N/A")
             b_result = getattr(battle, "result", "N/A")
+            b_rank = getattr(battle, "rank", None)
             b_duration = getattr(battle, "duration", "N/A")
-            b_trophy_change = getattr(battle, "trophy_change", "N/A")
-
-            if b_result == "victory":
-                absolute_total_victoriesBTLOG += 1
-                result_color = Fore.GREEN
-            elif b_result == "defeat":
-                absolute_total_lossesBTLOG += 1
-                result_color = Fore.RED
+            b_trophy_change = getattr(battle, "trophy_change", None)
+            has_trophy_change = isinstance(b_trophy_change, (int, float))
+            b_type_key = str(b_type).casefold()
+            if has_trophy_change:
+                b_type_text = "Режим на кубки"
+            elif b_type_key == "soloranked":
+                b_type_text = "Ранговый Бой [Соло]"
+            elif b_type_key == "teamranked":
+                b_type_text = "Ранговый Бой [Команда]"
             else:
-                absolute_total_drawsBTLOG += 1
-                result_color = Fore.WHITE
+                b_type_text = b_type
+
+            if b_rank is not None:
+                result_text = f"{b_rank} Место"
+                if 1 <= b_rank <= 4:
+                    absolute_total_victoriesBTLOG += 1
+                    result_color = Fore.GREEN
+                elif 5 <= b_rank <= 10:
+                    absolute_total_lossesBTLOG += 1
+                    result_color = Fore.RED
+                else:
+                    absolute_total_drawsBTLOG += 1
+                    result_color = Fore.WHITE
+            else:
+                result_text = b_result
+                if b_result == "victory":
+                    absolute_total_victoriesBTLOG += 1
+                    result_color = Fore.GREEN
+                elif b_result == "defeat":
+                    absolute_total_lossesBTLOG += 1
+                    result_color = Fore.RED
+                else:
+                    absolute_total_drawsBTLOG += 1
+                    result_color = Fore.WHITE
 
             print(Fore.LIGHTBLUE_EX + Style.BRIGHT + "│  [БОЙ]")
             print(Fore.LIGHTBLUE_EX + f"│  Режим:          {b_mode}")
-            if b_type != "N/A":
-                print(Fore.LIGHTBLUE_EX + f"│  Тип:            {b_type}")
-            print(f"│  Результат:      {result_color}{b_result}{Style.RESET_ALL}")
+            if b_type not in (None, "N/A") or has_trophy_change:
+                print(Fore.LIGHTBLUE_EX + f"│  Тип:            {b_type_text}")
+            print(f"│  Результат:      {result_color}{result_text}{Style.RESET_ALL}")
 
             if b_duration != "N/A":
                 print(Fore.LIGHTBLUE_EX + f"│  Длительность:   {b_duration} сек.")
-            if b_trophy_change != "N/A":
-                tc_color = Fore.GREEN if (
-                    isinstance(b_trophy_change, (int, float)) and b_trophy_change >= 0
-                ) else Fore.RED
+            if has_trophy_change:
+                tc_color = Fore.GREEN if b_trophy_change >= 0 else Fore.RED
                 print(f"│  Изм. кубков:    {tc_color}{b_trophy_change:+}{Style.RESET_ALL}")
 
             star_player = getattr(battle, "star_player", None)
@@ -1217,13 +1580,13 @@ if confirm_battle_log:
                 for t_idx, team in enumerate(teams, 1):
                     print(Fore.LIGHTMAGENTA_EX + f"│  Команда {t_idx}:")
                     for player in team:
-                        print_battle_player(player, is_ranked)
+                        print_battle_player(player, is_ranked, b_rank is None)
             else:
                 players = getattr(battle, "players", None)
                 if players:
                     print(Fore.LIGHTMAGENTA_EX + Style.BRIGHT + "│  [ИГРОКИ]")
                     for player in players:
-                        print_battle_player(player, is_ranked)
+                        print_battle_player(player, is_ranked, b_rank is None)
 
             if not is_series:
                 print(Fore.LIGHTYELLOW_EX + "└" + "─" * 57 + "\n")
