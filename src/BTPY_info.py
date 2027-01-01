@@ -3,6 +3,8 @@ from colorama import Fore, Back, init, Style
 init(autoreset=True)
 from settings import brawltoolboxPY_version, settings
 
+
+
 print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + '===============================')
 print("  ___ _  _ ___ ___  ")
 print(" |_ _| \| | __/ _ \ ")
@@ -18,6 +20,7 @@ print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + "● " + Fore.WHITE + "Инпуты �
 print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + "● " + Fore.WHITE + "Не забывайте что вы можете использывать программу и файлы не запуская их через menu.py.")
 print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + "● " + Fore.WHITE + "Если вы обновили settings.py, обезательно нажмите Ctrl+S чтобы сохранить изменения.")
 print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + "● " + Fore.WHITE + "Сайт, где заменять API_TOKEN:" + Fore.CYAN + " https://developer.brawlstars.com/#/login")
+print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + "● " + Fore.WHITE + "Данная программа не собирает никакие данные о вас; все хранится у вас на девайсе")
 print(Style.BRIGHT + Fore.LIGHTYELLOW_EX + "● " + Fore.WHITE + "This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan Content Policy:" + Fore.CYAN + " https://www.supercell.com/fan-content-policy.")
 print("\n")
 
