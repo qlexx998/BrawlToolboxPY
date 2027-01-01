@@ -18,8 +18,8 @@ random_phrases_text = [
     "The fog is coming.",
     "бу.",
     'А ну ка иди сюда я тебе колитку разьебу - Миша литвин 2024',
-    "а ну ка стой",
-
+    "стоп а где колбаска стоп",
+    
 ]
 
 def typewriter_effect(text, delay=0.088):
